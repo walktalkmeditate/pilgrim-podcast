@@ -17,7 +17,8 @@
     "artworkUrl": "https://cdn.pilgrimapp.org/podcast/ep14-artwork.png",
     "recordingCount": 3,
     "walkPageExpires": "2027-11-28",
-    "whisper": "https://cdn.pilgrimapp.org/audio/whisper/whisper-play-4.aac"
+    "whisper": "https://cdn.pilgrimapp.org/audio/whisper/whisper-play-4.aac",
+    "richTranscript": true
   },
   {
     "number": 13,
