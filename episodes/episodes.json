@@ -16,7 +16,8 @@
     "reflection": "reminiscing about analog days before slopcore",
     "artworkUrl": "https://cdn.pilgrimapp.org/podcast/ep14-artwork.png",
     "recordingCount": 3,
-    "walkPageExpires": "2027-11-28"
+    "walkPageExpires": "2027-11-28",
+    "whisper": "https://cdn.pilgrimapp.org/audio/whisper/whisper-play-4.aac"
   },
   {
     "number": 13,
