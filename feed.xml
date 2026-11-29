@@ -8,7 +8,7 @@
     <link>https://podcast.pilgrimapp.org</link>
     <description>Real voices from the path. Each episode is one walk, recorded by a pilgrim and narrated by a voice guide. Walk. Talk. Meditate.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 12 Sep 2026 18:02:52 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 00:09:42 +0000</lastBuildDate>
     <copyright>walk · talk · meditate</copyright>
     <atom:link href="https://podcast.pilgrimapp.org/feed.xml" rel="self" type="application/rss+xml"/>
     <itunes:author>walk · talk · meditate</itunes:author>
@@ -23,6 +23,23 @@
       <itunes:name>walk · talk · meditate</itunes:name>
       <itunes:email>hello@walktalkmeditate.org</itunes:email>
     </itunes:owner>
+    <item>
+      <title>Episode 14: Warmth Of Analog</title>
+      <link>https://podcast.pilgrimapp.org/#ep-14</link>
+      <description>A pilgrim in northwest Austin, Texas. Clear skies, the first in weeks. Seventy-two degrees. Nearly two miles down to the lake. A sunny Saturday spent remembering how the world felt before everything went smooth. About coffee shops that were once a place to make friends. About camping outside a store on Black Friday, a night no one lives anymore. About a childhood game, remade without losing its soul. About trusting the machine, and keeping your own judgment on top of it. Walking is the one thing that never goes away.
+
+Walk: https://plgr.im/ep14 — returns to the trail on November 28, 2027</description>
+      <enclosure url="https://cdn.pilgrimapp.org/podcast/ep14.m4a" length="64730089" type="audio/x-m4a"/>
+      <guid isPermaLink="false">pilgrim-ep14</guid>
+      <pubDate>Sat, 28 Nov 2026 00:00:00 +0000</pubDate>
+      <itunes:duration>52:00</itunes:duration>
+      <itunes:episode>14</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:image href="https://cdn.pilgrimapp.org/podcast/ep14-artwork.png"/>
+      <itunes:summary>A pilgrim in northwest Austin, Texas. Clear skies, the first in weeks. Seventy-two degrees. Nearly two miles down to the lake. A sunny Saturday spent remembering how the world felt before everything went smooth. About coffee shops that were once a place to make friends. About camping outside a store on Black Friday, a night no one lives anymore. About a childhood game, remade without losing its soul. About trusting the machine, and keeping your own judgment on top of it. Walking is the one thing that never goes away.
+
+Walk: https://plgr.im/ep14 — returns to the trail on November 28, 2027</itunes:summary>
+    </item>
     <item>
       <title>Episode 13: The Final Exam</title>
       <link>https://podcast.pilgrimapp.org/#ep-13</link>
