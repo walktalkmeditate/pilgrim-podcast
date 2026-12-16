@@ -99,3 +99,24 @@ test('the guide name carries its color as a variable so the day theme can deepen
   assert.ok(road.metaLine(ep14, 'light').includes('<span class="guide" style="--g:#C2A68C">Drift</span>'));
   assert.ok(road.metaLine({ ...bare, guide: 'breeze' }, 'dark').includes('style="--g:#7FA6BA"'));
 });
+
+test('usableEpisodes keeps renderable episodes and names what each skipped one lacks', () => {
+  const { kept, skipped } = road.usableEpisodes([
+    ep14,
+    { ...bare, date: undefined },
+    { ...bare, number: 21, date: '2027-1-5' },
+    { number: 22, title: 'No Guide', date: '2027-02-01', duration: 60 },
+    null
+  ]);
+  assert.deepEqual(kept.map(e => e.number), [14]);
+  assert.deepEqual(skipped, [
+    { number: 20, missing: ['date'] },
+    { number: 21, missing: ['date'] },
+    { number: 22, missing: ['guide'] },
+    { number: null, missing: ['number', 'title', 'date', 'guide', 'duration'] }
+  ]);
+});
+
+test('usableEpisodes treats anything but a list as no episodes', () => {
+  assert.deepEqual(road.usableEpisodes({ oops: true }), { kept: [], skipped: [] });
+});

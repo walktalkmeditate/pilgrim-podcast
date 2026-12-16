@@ -29,6 +29,13 @@
   function showResting() {
     doc.getElementById('road-inner').innerHTML = '<p class="resting">The path is resting. Try again in a moment.</p>';
   }
+  // A failure anywhere in start() must still leave a readable page, not the pre-arrival blank.
+  function fail(err) {
+    if (root.console) root.console.error('Night Road could not start', err);
+    doc.getElementById('hero').classList.remove('pre');
+    doc.body.classList.remove('pre-arrival');
+    showResting();
+  }
   function layout() {
     if (state.pageSky) state.pageSky.resize();
     var roadInfo = state.road ? state.road.layout() : null;
@@ -37,7 +44,11 @@
     state.hero.road(roadInfo ? { pts: roadInfo.pts, top: roadInfo.top, seal: state.road.newestSeal() } : null);
   }
   function start(episodes, voices) {
-    state.episodes = episodes.slice().sort(function (a, b) { return b.number - a.number; });
+    var usable = P.road.usableEpisodes(episodes);
+    usable.skipped.forEach(function (s) {
+      if (root.console) root.console.error('Night Road skipped episode ' + s.number + ' in episodes/episodes.json: missing or invalid ' + s.missing.join(', '));
+    });
+    state.episodes = usable.kept.sort(function (a, b) { return b.number - a.number; });
     if (state.episodes.length) state.road = P.road.mount({ root: doc.getElementById('road'), episodes: state.episodes, onListen: listen, track: track });
     else showResting();
     state.hero = P.hero.mount({ episodes: state.episodes, voices: voices || [], onListen: listen, track: track });
@@ -74,7 +85,7 @@
       if (root.console) root.console.warn('Voices on the wind unavailable', err);
       return [];
     });
-    Promise.all([episodesLoaded, voicesLoaded, doc.fonts ? doc.fonts.ready : null]).then(function (loaded) { start(loaded[0], loaded[1]); });
+    Promise.all([episodesLoaded, voicesLoaded, doc.fonts ? doc.fonts.ready : null]).then(function (loaded) { start(loaded[0], loaded[1]); }).catch(fail);
   }
 
   P.track = track;

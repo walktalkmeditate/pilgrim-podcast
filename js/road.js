@@ -16,6 +16,25 @@
   var PLAY_ICON = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z"/></svg>';
   var DOT = '<span class="dot">·</span>';
 
+  var REQUIRED = ['number', 'title', 'date', 'guide', 'duration'];
+  function missingFields(ep) {
+    if (!ep || typeof ep !== 'object') return REQUIRED.slice();
+    return REQUIRED.filter(function (field) {
+      if (field === 'date') return !/^\d{4}-\d{2}-\d{2}$/.test(ep.date || '');
+      if (field === 'number' || field === 'duration') return !(typeof ep[field] === 'number' && isFinite(ep[field]));
+      return !ep[field];
+    });
+  }
+  function usableEpisodes(list) {
+    var kept = [], skipped = [];
+    if (!Array.isArray(list)) return { kept: kept, skipped: skipped };
+    list.forEach(function (ep) {
+      var missing = missingFields(ep);
+      if (missing.length) skipped.push({ number: ep && typeof ep.number === 'number' ? ep.number : null, missing: missing });
+      else kept.push(ep);
+    });
+    return { kept: kept, skipped: skipped };
+  }
   function isWalkExpired(ep, now) {
     return !!(ep.walkPage && ep.walkPageExpires && new Date(ep.walkPageExpires + 'T00:00:00') < now);
   }
@@ -325,7 +344,7 @@
     };
   }
   var api = { SEASON_KANJI: SEASON_KANJI, APP_STORE_URL: APP_STORE_URL, isWalkExpired: isWalkExpired, metaLine: metaLine, seasonMarks: seasonMarks, stationHtml: stationHtml,
-    frontierHtml: frontierHtml, gapHtml: gapHtml, reflectionsOf: reflectionsOf, roadEndHtml: roadEndHtml, roadHtml: roadHtml, mount: mount };
+    frontierHtml: frontierHtml, gapHtml: gapHtml, reflectionsOf: reflectionsOf, roadEndHtml: roadEndHtml, roadHtml: roadHtml, usableEpisodes: usableEpisodes, mount: mount };
   if (isNode) module.exports = api;
   else (root.Pilgrim = root.Pilgrim || {}).road = api;
 })(this);
