@@ -4,7 +4,7 @@ Real voices from the path. Each episode is one walk, recorded by a pilgrim and n
 
 **[podcast.pilgrimapp.org](https://podcast.pilgrimapp.org)**
 
-The site is the Night Road: an ink-wash night scene under tonight's real moon, then every episode as a station on a brush-stroke path, newest first. It is drawn with plain HTML, CSS and JavaScript, with no framework and no npm dependencies. Episodes come from `episodes/episodes.json`, which the publishing pipeline writes; `episodes/voices.json` holds the lines that drift across the hero.
+The site is the Night Road: an ink-wash night scene under tonight's real moon, then every episode as a station on a brush-stroke path, newest first. Listening opens the Listening Room, where the walk itself is the player: the walk date's sky, a two-voice read-along synced to the words, a seal that breathes with the voice, the whisper's gift at the end and a way to keep walking to the next walk. It is drawn with plain HTML, CSS and JavaScript, with no framework and no npm dependencies. Episodes come from `episodes/episodes.json` and their transcripts from `episodes/transcripts/`, both written by the publishing pipeline; `episodes/voices.json` holds the lines that drift across the hero.
 
 - Tests: `node --test`
 - Preview: `python3 -m http.server 8000`, then open http://localhost:8000/
