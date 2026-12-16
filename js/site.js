@@ -73,7 +73,7 @@
     P.loop.add(function (dt, time) { page.draw(reduce ? 0 : time); return false; });
     doc.addEventListener('pilgrim:theme', function () { P.loop.wake(.2); });
     P.scrollSound.init();
-    root.addEventListener('hashchange', function () { scrollToHash('smooth'); });
+    root.addEventListener('hashchange', function () { scrollToHash(reduce ? 'auto' : 'smooth'); });
     // Phones fire resize when the URL bar hides; the scene is sized by width (and svh), so only a width change relays it out.
     var resizeTimer = 0, laidOutWidth = root.innerWidth;
     root.addEventListener('resize', function () {
