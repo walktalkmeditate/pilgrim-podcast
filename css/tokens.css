@@ -12,6 +12,7 @@
   --moon-lit: #FFFCF4; --moon-shade: rgba(44, 36, 30, 0.10);
   --voice-a: #A86B1F; --voice-b: #2F6390; --voice-solo: #8A5A2B;
   --grain-opacity: 0.32;
+  --ink-muted: rgba(var(--ink-rgb), .66); --ink-faded: rgba(var(--ink-rgb), .5); --vermilion-text: #B5442E;
   --whisper-presence: #1C3A4A; --whisper-lightness: #C2A68C; --whisper-wonder: #A8B7BF; --whisper-gratitude: #C7A14F;
   --whisper-compassion: #A8D8D0; --whisper-courage: #C7B788; --whisper-stillness: #B8956A; --whisper-play: #EB8252;
   color-scheme: light;
@@ -27,6 +28,7 @@
   --moon-lit: #FBF3DF; --moon-shade: rgba(238, 233, 223, 0.08);
   --voice-a: #E2A65A; --voice-b: #8DB6E4;
   --grain-opacity: 0.2;
+  --ink-muted: rgba(var(--ink-rgb), .55); --ink-faded: rgba(var(--ink-rgb), .4); --vermilion-text: #D45E45;
   --whisper-presence: #5A8AA0; --whisper-lightness: #C2A68C; --whisper-wonder: #B8C8D0; --whisper-gratitude: #E0B860;
   --whisper-compassion: #A8D8D0; --whisper-courage: #D4C898; --whisper-stillness: #C8A47A; --whisper-play: #FF9968;
   color-scheme: dark;

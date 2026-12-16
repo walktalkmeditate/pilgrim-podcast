@@ -10,7 +10,7 @@
   background: radial-gradient(ellipse 22% 50% at 20% 50%, rgba(var(--mtn-rgb), calc(.14 * var(--mtn-k))), rgba(var(--mtn-rgb), 0)), radial-gradient(ellipse 26% 42% at 55% 55%, rgba(var(--mtn-rgb), calc(.12 * var(--mtn-k))), rgba(var(--mtn-rgb), 0)), radial-gradient(ellipse 20% 46% at 86% 45%, rgba(var(--mtn-rgb), calc(.13 * var(--mtn-k))), rgba(var(--mtn-rgb), 0)); }
 @keyframes mist-drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
 
-.moon-cap { font-family: var(--ui); font-size: 11px; letter-spacing: .1em; color: rgba(var(--ink-rgb), .45); text-transform: lowercase; white-space: nowrap; }
+.moon-cap { font-family: var(--ui); font-size: 11px; letter-spacing: .1em; color: var(--ink-muted); text-transform: lowercase; white-space: nowrap; }
 .moon-glyph { width: 17px; height: 17px; flex: none; }
 
 .particles { position: absolute; inset: -20px -40px; overflow: hidden; pointer-events: none; z-index: 1; }
