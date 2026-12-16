@@ -136,13 +136,38 @@
       }, { threshold: .4 }).observe(svg);
     });
   }
+  function paintRoadLine(rootEl) {
+    var svg = rootEl.querySelector('#road-line'), box = rootEl.getBoundingClientRect(), W = rootEl.clientWidth, H = rootEl.clientHeight;
+    var seals = Array.prototype.map.call(rootEl.querySelectorAll('.station-seal'), function (s) {
+      var b = s.getBoundingClientRect();
+      return { x: b.left - box.left + b.width / 2, y: b.top - box.top + b.height / 2 };
+    });
+    if (!seals.length) { svg.innerHTML = ''; return null; }
+    var r = ink.seeded('road'), ctrl = [{ x: W / 2, y: -2 }, { x: (W / 2 + seals[0].x) / 2 + 30, y: seals[0].y * .45 }];
+    seals.forEach(function (s, i) {
+      ctrl.push(s);
+      var next = seals[i + 1];
+      if (next) ctrl.push({ x: s.x + (r() - .5) * 46 + (i % 2 ? 18 : -18), y: (s.y + next.y) / 2 });
+    });
+    var last = seals[seals.length - 1];
+    ctrl.push({ x: last.x + 14, y: last.y + 260 }, { x: last.x - 6, y: H - 40 });
+    var pts = ink.catmull(ctrl, 22), pr = ink.pressure('road-line');
+    var d = ink.ribbon(pts, function (u) { return 3.6 * pr(u * 6); });
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = '<defs><linearGradient id="rl-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + H + '"><stop offset="0" stop-color="#fff"/><stop offset="' + ((last.y + 120) / H).toFixed(3) + '" stop-color="#fff"/><stop offset="' + ((H - 40) / H).toFixed(3) + '" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="rl-mask"><rect width="' + W + '" height="' + H + '" fill="url(#rl-fade)"/></mask></defs>' +
+      '<g mask="url(#rl-mask)"><path d="' + ink.pathFrom(pts) + '" fill="none" style="stroke:rgba(var(--ink-rgb),.07)" stroke-width="22" filter="url(#wash-blur)"/><path d="' + d + '" style="fill:rgba(var(--ink-rgb),.8)" filter="url(#brush-edge)"/></g>';
+    return pts;
+  }
   function mount(opts) {
     var rootEl = opts.root, inner = rootEl.querySelector('#road-inner'), episodes = opts.episodes;
     var reflectionIndex = Math.floor(Math.random() * Math.max(1, reflectionsOf(episodes).length));
     inner.innerHTML = roadHtml(episodes, contextFor(P.theme.current(), new Date()), astro.seasonOf(new Date()), reflectionIndex);
     revealSeals(inner);
     return {
-      layout: function () { return null; },
+      layout: function () {
+        var pts = paintRoadLine(rootEl);
+        return pts ? { pts: pts, top: rootEl.offsetTop } : null;
+      },
       newestSeal: function () { return rootEl.querySelector('.station[data-episode] .station-seal'); }
     };
   }
