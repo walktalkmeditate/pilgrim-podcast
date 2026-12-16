@@ -1,7 +1,11 @@
 (function (root) {
   'use strict';
-  var P = root.Pilgrim, doc = root.document;
+  var isNode = typeof module !== 'undefined' && module.exports;
+  var P = isNode ? null : root.Pilgrim, doc = isNode ? null : root.document;
+  var VOICE_LIFETIME = 24.5;
   var order = [], index = 0, nextIn = 2;
+
+  function nextVoiceDelay(random) { return VOICE_LIFETIME + 1.5 + random() * 8; }
 
   function shuffled(list) {
     var a = list.slice();
@@ -21,17 +25,21 @@
     line.style.left = (W * (W < 760 ? .06 : .1 + Math.random() * .3)).toFixed(0) + 'px';
     line.style.top = (H * (.66 + Math.random() * .12)).toFixed(0) + 'px';
     doc.getElementById('hero-voices').appendChild(line);
-    setTimeout(function () { line.remove(); }, 24500);
+    setTimeout(function () { line.remove(); }, VOICE_LIFETIME * 1000);
   }
 
-  P.hero.register({
+  var feature = {
     name: 'voices',
     arrived: function (ctx) { order = shuffled(ctx.voices); index = 0; nextIn = 2; },
     tick: function (ctx, dt) {
       if (ctx.reduce || !ctx.arrived || !order.length || !ctx.visible()) return false;
       nextIn -= dt;
-      if (nextIn <= 0) { spawn(ctx); nextIn = 15 + Math.random() * 10; }
+      if (nextIn <= 0) { spawn(ctx); nextIn = nextVoiceDelay(Math.random); }
       return false;
     }
-  });
+  };
+
+  var api = { VOICE_LIFETIME: VOICE_LIFETIME, nextVoiceDelay: nextVoiceDelay };
+  if (isNode) module.exports = api;
+  else P.hero.register(feature);
 })(this);
