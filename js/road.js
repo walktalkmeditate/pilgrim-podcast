@@ -212,20 +212,21 @@
     return { toggle: toggle };
   })();
 
+  function copyWithSelection(text) {
+    var doc = root.document, ta = doc.createElement('textarea'), ok = false;
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.opacity = '0';
+    doc.body.appendChild(ta);
+    ta.select();
+    try { ok = doc.execCommand('copy'); } catch (e) { ok = false; }
+    doc.body.removeChild(ta);
+    return ok;
+  }
   function copyText(text) {
     if (root.navigator.clipboard && root.isSecureContext) {
-      return root.navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+      return root.navigator.clipboard.writeText(text).then(function () { return true; }, function () { return copyWithSelection(text); });
     }
-    return new Promise(function (resolve) {
-      var doc = root.document, ta = doc.createElement('textarea'), ok = false;
-      ta.value = text;
-      ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.opacity = '0';
-      doc.body.appendChild(ta);
-      ta.select();
-      try { ok = doc.execCommand('copy'); } catch (e) { ok = false; }
-      doc.body.removeChild(ta);
-      resolve(ok);
-    });
+    return Promise.resolve(copyWithSelection(text));
   }
   function announce(text) {
     var region = root.document.getElementById('announcer');
