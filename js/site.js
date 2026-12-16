@@ -75,8 +75,16 @@
     doc.addEventListener('pilgrim:theme', function () { P.loop.wake(.2); });
     P.scrollSound.init();
     root.addEventListener('hashchange', function () { scrollToHash('smooth'); });
-    var resizeTimer = 0;
-    root.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 150); });
+    // Phones fire resize when the URL bar hides; the scene is sized by width (and svh), so only a width change relays it out.
+    var resizeTimer = 0, laidOutWidth = root.innerWidth;
+    root.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        if (root.innerWidth === laidOutWidth) return;
+        laidOutWidth = root.innerWidth;
+        layout();
+      }, 150);
+    });
     var episodesLoaded = loadJson('episodes/episodes.json').catch(function (err) {
       if (root.console) root.console.error('Night Road could not load episodes/episodes.json', err);
       return [];
