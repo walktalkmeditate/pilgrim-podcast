@@ -1,0 +1,14 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let frames = 0;
+const raf = window.requestAnimationFrame.bind(window);
+window.requestAnimationFrame = cb => raf(t => { frames++; cb(t); });
+document.querySelector('.station[data-episode="12"]').scrollIntoView({ block: 'center' });
+await wait(2000);
+document.querySelector('.listen-act[data-listen="12"]').click();
+await wait(2000);
+document.getElementById('room-close').click();
+await wait(3000);
+const f0 = frames, t0 = document.getElementById('dock-time').textContent;
+await wait(2000);
+const idleFrames = frames - f0, t1 = document.getElementById('dock-time').textContent, ring = document.getElementById('dock-ring').getAttribute('stroke-dasharray');
+return { ok: idleFrames === 0 && t0 !== t1 && /walking/.test(t1) && Pilgrim.room.current.isPlaying(), idleFrames, t0, t1, ring };

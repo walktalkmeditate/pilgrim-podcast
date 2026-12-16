@@ -1,0 +1,11 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+document.querySelector('.listen-act[data-listen="12"]').click();
+await wait(2000);
+document.getElementById('room-close').click();
+await wait(1200);
+const before = Pilgrim.ink.guideColor('breeze', Pilgrim.theme.current());
+document.getElementById('theme-toggle').click();
+document.getElementById('theme-toggle').click();
+await wait(600);
+const theme = Pilgrim.theme.current(), after = Pilgrim.ink.guideColor('breeze', theme), html = document.getElementById('dock-seal-inner').innerHTML;
+return { ok: before !== after && html.includes(after) && !html.includes(before), theme, before, after };

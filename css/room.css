@@ -114,6 +114,8 @@ body.in-room { overflow: hidden; }
 .dock-seal { position: relative; width: 54px; height: 54px; flex: none; }
 .dock-seal .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
 .dock-seal .inner { position: absolute; inset: 5px; }
+.dock.playing .dock-seal .inner { animation: dock-turn 72s linear infinite; }
+@keyframes dock-turn { to { transform: rotate(360deg); } }
 .dock-seal .inner svg { width: 44px; height: 44px; display: block; }
 .dock-text { text-align: left; line-height: 1.2; }
 .dock-title { display: block; font-style: italic; font-size: 17px; }
@@ -128,6 +130,7 @@ body.in-room { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dock { transition: none; }
+  .dock.playing .dock-seal .inner { animation: none; }
 }
 
 /* Shorter screens keep the read-along clear of the walk: the seal and type shrink, and below about

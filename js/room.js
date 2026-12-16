@@ -24,7 +24,7 @@
   }
 
   function mount(opts) {
-    var el = $('room'), player = opts.player, byNumber = {}, madeInert = [], opener = null, pushed = false, lastPlaying = null;
+    var el = $('room'), player = opts.player, byNumber = {}, madeInert = [], opener = null, pushed = false, lastPlaying = null, tapToStart = false;
     opts.episodes.forEach(function (e) { byNumber[e.number] = e; });
     var ctx = {
       el: el, player: player, episodes: opts.episodes, track: opts.track, ep: null, tl: null, tlEpisode: null,
@@ -35,7 +35,16 @@
     };
     function each(hook) {
       var args = [ctx].concat(Array.prototype.slice.call(arguments, 1)), more = false;
-      features.forEach(function (f) { if (f[hook] && f[hook].apply(null, args)) more = true; });
+      features.forEach(function (f) {
+        if (!f[hook] || f.failed) return;
+        try {
+          if (f[hook].apply(null, args)) more = true;
+        } catch (err) {
+          // A broken feature is set aside so the clock, the controls and the rest of the room keep going.
+          f.failed = true;
+          if (root.console) root.console.error('The Listening Room stopped its ' + (f.name || 'unnamed') + ' feature', err);
+        }
+      });
       return more;
     }
     function newerOf(ep) {
@@ -81,6 +90,7 @@
     function hide() {
       if (!ctx.open) return;
       ctx.open = false;
+      tapToStart = false;
       el.classList.remove('open');
       el.setAttribute('aria-hidden', 'true');
       doc.body.classList.remove('in-room');
@@ -132,8 +142,11 @@
       $('room-error').hidden = true;
       player.load(ep, at);
       show();
+      if (wasOpen && (!doc.activeElement || doc.activeElement === doc.body)) $('room-state').focus({ preventScroll: true });
       if (!how.fromHistory) remember(number, wasOpen);
       if (!how.paused) player.play();
+      // A link opens the walk paused because browsers block autoplay; the first tap anywhere starts it.
+      tapToStart = !!(how.fromHistory && how.paused);
       P.loop.wake(1);
     }
     function close() {
@@ -171,7 +184,7 @@
         renderPlayState();
       }
       var more = each('tick', dt, time);
-      return ctx.playing || (ctx.open && !ctx.reduce) || more;
+      return (ctx.open && (ctx.playing || !ctx.reduce)) || more;
     }
 
     ctx.openWalk = function (number) { open(number, null); };
@@ -179,6 +192,11 @@
     el.setAttribute('inert', '');
     $('room-hanko').innerHTML = P.ink.hankoSvg('room');
     $('room-close').addEventListener('click', close);
+    el.addEventListener('pointerdown', function (e) {
+      if (!tapToStart || (e.target.closest && e.target.closest('button, a'))) return;
+      tapToStart = false;
+      player.play();
+    });
     $('room-seal').addEventListener('click', function () { player.toggle(); });
     $('room-state').addEventListener('click', function () { player.toggle(); });
     $('room-retry').addEventListener('click', function () { $('room-error').hidden = true; player.retry(); });
@@ -214,6 +232,7 @@
       if (e.type === 'error') $('room-error').hidden = false;
       if (e.type === 'play') {
         $('room-error').hidden = true;
+        tapToStart = false;
         if (ctx.ending) { ctx.ending = false; ctx.leaving = null; each('episode'); }
         doc.dispatchEvent(new root.CustomEvent('pilgrim:playing', { detail: { number: player.episode().number } }));
         P.loop.wake(1);

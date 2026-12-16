@@ -1,0 +1,10 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+document.getElementById('room-state').click();
+await wait(7000);
+document.getElementById('whisper-leaf').click();
+await wait(16500);
+const go = document.querySelector('[data-keep="go"]');
+go.focus(); go.click();
+await wait(5000);
+const s = Pilgrim.room.current.state(), focused = document.activeElement.id || document.activeElement.tagName;
+return { ok: s.episode === 14 && focused === 'room-state', episode: s.episode, focused };
