@@ -119,3 +119,11 @@ test('usableEpisodes keeps renderable episodes and names what each skipped one l
 test('usableEpisodes treats anything but a list as no episodes', () => {
   assert.deepEqual(road.usableEpisodes({ oops: true }), { kept: [], skipped: [] });
 });
+
+test('a walk link is only drawn for http and https addresses', () => {
+  for (const walkPage of ['javascript:alert(1)', 'data:text/html,hi', '//evil.example/x', 'walk.pilgrimapp.org/x']) {
+    assert.ok(!road.stationHtml({ ...bare, walkPage }, base).includes('walk-link'), walkPage);
+  }
+  assert.ok(road.stationHtml({ ...bare, walkPage: 'https://walk.pilgrimapp.org/JLSQ_xmjpU' }, base).includes('href="https://walk.pilgrimapp.org/JLSQ_xmjpU"'));
+  assert.ok(road.stationHtml({ ...bare, walkPage: 'http://example.org/w' }, base).includes('walk-link'));
+});

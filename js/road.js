@@ -55,7 +55,7 @@
   }
 
   function walkLinkHtml(ep, ctx) {
-    if (!ep.walkPage) return '';
+    if (!/^https?:\/\//i.test(ep.walkPage || '')) return '';
     var link = '<a class="act-link walk-link" href="' + esc(ep.walkPage) + '" target="_blank" rel="noopener">the walk ↗</a>';
     var returned = '<span class="walk-returned">This walk has returned to the trail.</span>';
     if (!isWalkExpired(ep, ctx.now)) return link;
