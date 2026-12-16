@@ -54,7 +54,23 @@
     layout();
     state.hero.begin();
     P.loop.add(state.hero.tick);
+    watchRoad();
     scrollToHash('auto');
+  }
+  function relayRoad() {
+    var info = state.road.layout();
+    if (state.hero) state.hero.road(info ? { pts: info.pts, top: info.top, seal: state.road.newestSeal() } : null);
+  }
+  // The road's height can change after layout (a longer reflection, a late font); its line and the walker's path must follow.
+  function watchRoad() {
+    if (!root.ResizeObserver || !state.road) return;
+    var inner = doc.getElementById('road-inner'), lastHeight = inner.offsetHeight, timer = 0;
+    new root.ResizeObserver(function () {
+      if (inner.offsetHeight === lastHeight) return;
+      lastHeight = inner.offsetHeight;
+      clearTimeout(timer);
+      timer = setTimeout(relayRoad, 120);
+    }).observe(inner);
   }
   function loadJson(url) {
     return root.fetch(url).then(function (res) {
