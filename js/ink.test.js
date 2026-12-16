@@ -80,8 +80,9 @@ test('filtersSvg defines every filter the scene uses', () => {
   ['rough', 'brush-edge', 'soft-1', 'soft-2', 'wash-blur', 'sealtex'].forEach(id => assert.ok(svg.includes('id="' + id + '"'), id));
 });
 
-test('the soft blurs interpolate in sRGB so faint ridge fills do not band into tints', () => {
+test('the ridge blurs interpolate in sRGB so faint fills and folds do not band into tints', () => {
   const svg = ink.filtersSvg();
   assert.match(svg, /<filter id="soft-1"[^>]*color-interpolation-filters="sRGB"/);
   assert.match(svg, /<filter id="soft-2"[^>]*color-interpolation-filters="sRGB"/);
+  assert.match(svg, /<filter id="wash-blur"[^>]*color-interpolation-filters="sRGB"/);
 });
