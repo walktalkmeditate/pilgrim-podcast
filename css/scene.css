@@ -1,0 +1,36 @@
+/* css/scene.css */
+.hanko { position: relative; display: inline-block; width: 46px; height: 46px; flex: none; }
+.hanko svg { width: 100%; height: 100%; display: block; }
+.hanko .body { fill: var(--vermilion); }
+.hanko .frame { fill: none; stroke: var(--seal-cut); stroke-width: 1.1; opacity: .8; }
+.hanko .glyph { fill: var(--seal-cut); }
+
+.range { position: absolute; inset: 0; will-change: transform; }
+.range svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.mist-band { position: absolute; left: -25%; width: 150%; height: 120px; margin-top: -60px; pointer-events: none; filter: blur(4px); animation: mist-drift var(--dur) ease-in-out infinite alternate;
+  background: radial-gradient(ellipse 22% 50% at 20% 50%, rgba(var(--mtn-rgb), calc(.14 * var(--mtn-k))), rgba(var(--mtn-rgb), 0)), radial-gradient(ellipse 26% 42% at 55% 55%, rgba(var(--mtn-rgb), calc(.12 * var(--mtn-k))), rgba(var(--mtn-rgb), 0)), radial-gradient(ellipse 20% 46% at 86% 45%, rgba(var(--mtn-rgb), calc(.13 * var(--mtn-k))), rgba(var(--mtn-rgb), 0)); }
+@keyframes mist-drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+
+.moon-cap { font-family: var(--ui); font-size: 11px; letter-spacing: .1em; color: rgba(var(--ink-rgb), .45); text-transform: lowercase; white-space: nowrap; }
+.moon-glyph { width: 17px; height: 17px; flex: none; }
+
+.particles { position: absolute; inset: -20px -40px; overflow: hidden; pointer-events: none; z-index: 1; }
+.leaf { position: absolute; top: -20px; width: 9px; height: 5px; border-radius: 9px 0; background: var(--c); opacity: 0; animation: fall var(--d) linear var(--delay) infinite; }
+.petal { position: absolute; top: -20px; width: 8px; height: 5px; border-radius: 60% 40% 60% 0; background: rgba(var(--petal-rgb), .9); opacity: 0; animation: fall var(--d) linear var(--delay) infinite; }
+@keyframes fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 10% { opacity: .55; } 50% { transform: translate(calc(var(--sway) * 1px), 220px) rotate(200deg); } 90% { opacity: .45; } 100% { opacity: 0; transform: translate(calc(var(--sway) * -0.4px), 460px) rotate(420deg); } }
+.flake { position: absolute; top: -20px; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, rgba(var(--snow-rgb), .95), rgba(var(--snow-rgb), 0) 70%); opacity: 0; animation: snowfall var(--d) linear var(--delay) infinite; }
+@keyframes snowfall { 0% { opacity: 0; transform: translate(0, 0); } 12% { opacity: .85; } 50% { transform: translate(calc(var(--sway) * .5px), 230px); } 88% { opacity: .6; } 100% { opacity: 0; transform: translate(calc(var(--sway) * -.3px), 460px); } }
+.firefly { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgb(var(--firefly-rgb)); box-shadow: 0 0 9px 2px rgba(var(--firefly-rgb), .6); opacity: 0; animation: firefly var(--d) ease-in-out var(--delay) infinite; }
+@keyframes firefly { 0% { opacity: 0; transform: translate(0, 0); } 18% { opacity: .9; } 30% { opacity: .08; } 50% { opacity: .85; transform: translate(calc(var(--sway) * 1px), -60px); } 64% { opacity: .05; } 80% { opacity: .75; } 100% { opacity: 0; transform: translate(calc(var(--sway) * -.6px), -110px); } }
+
+.lantern-glow { position: absolute; width: 130px; height: 130px; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(var(--lantern-rgb), .5) 0%, rgba(var(--lantern-rgb), .2) 26%, rgba(var(--lantern-rgb), .05) 52%, transparent 70%); }
+@keyframes breath { 0%, 100% { opacity: .85; transform: translate(-50%, -50%) scale(1); } 50% { opacity: .5; transform: translate(-50%, -50%) scale(.9); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
+@keyframes staff { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+.walking .p-all { animation: bob .62s ease-in-out infinite alternate; }
+.walking .p-staff { animation: staff 1.24s ease-in-out infinite; transform-origin: 13px 38px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .particles { display: none; }
+  .mist-band, .lantern-glow, .walking .p-all, .walking .p-staff { animation: none !important; }
+}
