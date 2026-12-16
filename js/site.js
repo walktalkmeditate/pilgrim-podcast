@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   var P = root.Pilgrim, doc = root.document;
-  var state = { episodes: [], road: null };
+  var state = { episodes: [], road: null, hero: null };
   var STAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L13.6 10.4 L21 12 L13.6 13.6 L12 21 L10.4 13.6 L3 12 L10.4 10.4 Z" fill="currentColor"/></svg>';
 
   function track(event, props) {
@@ -30,20 +30,26 @@
     doc.getElementById('road-inner').innerHTML = '<p class="resting">The path is resting. Try again in a moment.</p>';
   }
   function layout() {
-    if (state.road) state.road.layout();
+    var roadInfo = state.road ? state.road.layout() : null;
+    if (!state.hero) return;
+    state.hero.layout();
+    state.hero.road(roadInfo ? { pts: roadInfo.pts, top: roadInfo.top, seal: state.road.newestSeal() } : null);
+  }
+  function start(episodes, voices) {
+    state.episodes = episodes.slice().sort(function (a, b) { return b.number - a.number; });
+    if (state.episodes.length) state.road = P.road.mount({ root: doc.getElementById('road'), episodes: state.episodes, onListen: listen, track: track });
+    else showResting();
+    state.hero = P.hero.mount({ episodes: state.episodes, voices: voices || [], onListen: listen, track: track });
+    layout();
+    state.hero.begin();
+    P.loop.add(state.hero.tick);
+    scrollToHash('auto');
   }
   function loadJson(url) {
     return root.fetch(url).then(function (res) {
       if (!res.ok) throw new Error(url + ' returned ' + res.status);
       return res.json();
     });
-  }
-  function start(episodes) {
-    state.episodes = episodes.slice().sort(function (a, b) { return b.number - a.number; });
-    if (state.episodes.length) state.road = P.road.mount({ root: doc.getElementById('road'), episodes: state.episodes, onListen: listen, track: track });
-    else showResting();
-    layout();
-    scrollToHash('auto');
   }
   function init() {
     doc.body.insertAdjacentHTML('afterbegin', P.ink.filtersSvg());
