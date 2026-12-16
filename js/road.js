@@ -1,0 +1,121 @@
+// js/road.js
+(function (root) {
+  'use strict';
+  var isNode = typeof module !== 'undefined' && module.exports;
+  var P = isNode ? null : root.Pilgrim;
+  var astro = isNode ? require('./astro.js') : P.astro;
+  var captions = isNode ? require('./captions.js') : P.captions;
+  var weather = isNode ? require('./weather.js') : P.weather;
+  var slug = isNode ? require('./slug.js') : P.slug;
+  var ink = isNode ? require('./ink.js') : P.ink;
+  var Seal = isNode ? require('./seal.js').PilgrimSeal : root.PilgrimSeal;
+  var esc = ink.escapeHtml;
+
+  var SEASON_KANJI = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
+  var APP_STORE_URL = 'https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056';
+  var PLAY_ICON = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z"/></svg>';
+  var DOT = '<span class="dot">·</span>';
+
+  function isWalkExpired(ep, now) {
+    return !!(ep.walkPage && ep.walkPageExpires && new Date(ep.walkPageExpires + 'T00:00:00') < now);
+  }
+  function metaLine(ep, theme) {
+    var parts = [captions.runtime(ep.duration)];
+    if (ep.recordingCount) parts.push(ep.recordingCount + (ep.recordingCount === 1 ? ' recording' : ' recordings'));
+    parts.push('<span class="guide" style="color:' + ink.guideColor(ep.guide, theme) + '">' + esc(captions.guideName(ep.guide)) + '</span>');
+    if (ep.location) parts.push(esc(captions.placeLabel(ep.location)));
+    if (ep.weather) parts.push(esc(weather.weatherLabel(ep.weather)));
+    return parts.join(DOT);
+  }
+  function seasonMarks(episodes) {
+    var previous = null;
+    return episodes.map(function (ep) {
+      var season = weather.walkSeason(ep), mark = season !== previous ? season : null;
+      previous = season;
+      return mark;
+    });
+  }
+
+  function walkLinkHtml(ep, ctx) {
+    if (!ep.walkPage) return '';
+    var link = '<a class="act-link walk-link" href="' + esc(ep.walkPage) + '" target="_blank" rel="noopener">the walk ↗</a>';
+    var returned = '<span class="walk-returned">This walk has returned to the trail.</span>';
+    if (!isWalkExpired(ep, ctx.now)) return link;
+    return ctx.returnedSeen ? returned : '<span class="walk-returned-swap" data-returned="' + ep.number + '">' + link + returned + '</span>';
+  }
+  function whisperHtml(ep, ctx) {
+    var cat = ink.whisperCategory(ep.whisper);
+    if (!cat) return '';
+    return '<button type="button" class="act whisper-btn whisper-' + cat + (ctx.whisperReceived ? ' received' : '') + '" data-whisper="' + ep.number + '" aria-label="Play a whisper of ' + cat + ' from the guest">' +
+      '<span class="whisper-icon"><svg viewBox="0 0 32 32" aria-hidden="true">' + ink.WHISPER_GLYPHS[cat] + '</svg></span>a whisper of ' + cat + '</button>';
+  }
+  function resumeHtml(ep, resumeAt) {
+    if (!resumeAt) return '';
+    var at = captions.clock(resumeAt);
+    return '<p class="resume">You stopped at ' + at + '. The pilgrim is waiting there. <button type="button" data-listen="' + ep.number + '" data-at="' + Math.floor(resumeAt) + '">continue from ' + at + '</button></p>';
+  }
+
+  function stationHtml(ep, ctx) {
+    var phase = astro.moonPhase(astro.parseDate(ep.date));
+    return '<section class="station' + (ctx.visited ? ' visited' : '') + '" id="' + slug.episodeAnchor(ep) + '" data-episode="' + ep.number + '" data-guide="' + esc(ep.guide) + '">' +
+      (ctx.seasonMark ? '<span class="season-mark" aria-hidden="true">' + SEASON_KANJI[ctx.seasonMark] + '</span>' : '') +
+      ink.particlesHtml(weather.walkSeason(ep), 'p' + ep.number) +
+      '<button type="button" class="station-seal" data-seal="' + ep.number + '" aria-label="Listen to episode ' + ep.number + ', ' + esc(ep.title) + '">' + Seal.generate(ep, 136, ink.guideColor(ep.guide, ctx.theme)) + '</button>' +
+      (ctx.resumeAt ? '<div class="waiting" aria-hidden="true"><div class="lantern-glow"></div>' + ink.pilgrimSvg() + '</div>' : '') +
+      '<div class="station-body">' +
+      '<div class="st-head">' + ink.moonGlyphSvg(phase) + '<span class="st-ep">Episode ' + ep.number + '</span><span class="st-phase">' + captions.shortDate(ep.date) + ' · ' + astro.phaseName(phase) + '</span>' + (ctx.newest ? '<span class="badge">newest</span>' : '') + '</div>' +
+      '<h3 class="st-title">' + esc(ep.title) + '</h3>' +
+      (ep.summary ? '<p class="st-summary">' + esc(ep.summary) + '</p>' : '') +
+      '<p class="st-meta">' + metaLine(ep, ctx.theme) + '</p>' +
+      '<div class="st-actions"><button type="button" class="act listen-act" data-listen="' + ep.number + '"><span class="mini-ring">' + PLAY_ICON + '</span>listen</button>' +
+      whisperHtml(ep, ctx) + walkLinkHtml(ep, ctx) + '<button type="button" class="act-link copy-link" data-copy="' + ep.number + '">copy link</button></div>' +
+      resumeHtml(ep, ctx.resumeAt) + '</div></section>';
+  }
+
+  function frontierSealSvg(number) {
+    return '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" style="stroke:rgba(var(--ink-rgb),.35)" stroke-width="1" stroke-dasharray="2 5" filter="url(#rough)"/>' +
+      '<circle cx="60" cy="60" r="42" fill="none" style="stroke:rgba(var(--ink-rgb),.18)" stroke-width=".8" stroke-dasharray="1 7"/>' +
+      '<text x="60" y="64" text-anchor="middle" font-family="Lato" font-weight="300" font-size="24" style="fill:rgba(var(--ink-rgb),.35)">' + number + '</text></svg>';
+  }
+  function frontierHtml(nextNumber, season) {
+    return '<section class="station frontier" data-frontier="' + nextNumber + '"><div class="mist" aria-hidden="true"></div>' + ink.particlesHtml(season, 'pfrontier') +
+      '<div class="station-seal" aria-hidden="true">' + frontierSealSvg(nextNumber) + '</div>' +
+      '<div class="station-body"><p class="kicker">The next walk</p><h3 class="st-title">Not yet walked</h3>' +
+      '<p class="st-summary">The path keeps going. Walk with Pilgrim, share the walk, and the next voice on it could be yours.</p>' +
+      '<div class="st-actions"><a class="act-link" href="' + APP_STORE_URL + '" target="_blank" rel="noopener">Pilgrim on the App Store ↗</a></div></div></section>';
+  }
+  function gapHtml(newer, older) { return '<div class="gap"><p>' + captions.capitalize(captions.gapCaption(newer.date, older.date)) + '</p></div>'; }
+  function reflectionsOf(episodes) {
+    return episodes.slice().sort(function (a, b) { return a.number - b.number; }).map(function (e) { return e.reflection; }).filter(Boolean);
+  }
+  function roadEndHtml(episodes, reflectionIndex) {
+    if (!episodes.length) return '';
+    var first = episodes.reduce(function (a, b) { return a.number < b.number ? a : b; });
+    var reflections = reflectionsOf(episodes), city = captions.cityOf(first.location);
+    var html = '<div class="road-end"><div class="road-end-body">' +
+      '<p class="began">Where the path began: <em>' + esc(first.title) + '</em>' + (city ? ', ' + esc(city) : '') + ', ' + captions.longDate(first.date) + '.</p>' +
+      '<p class="cumulative">' + esc(captions.cumulativeLine(episodes)) + '</p>';
+    if (reflections.length) {
+      html += '<div class="koan"><p class="koan-text">' + esc(reflections[reflectionIndex % reflections.length]) + '</p>' +
+        (reflections.length > 1 ? '<button type="button" class="koan-cycle" aria-label="Show another reflection">❦</button>' : '') + '</div>';
+    }
+    return html + '</div></div>';
+  }
+  function roadHtml(episodes, contextFor, visitorSeason, reflectionIndex) {
+    if (!episodes.length) return '';
+    var marks = seasonMarks(episodes), html = frontierHtml(episodes[0].number + 1, visitorSeason);
+    episodes.forEach(function (ep, i) {
+      if (i > 0) html += gapHtml(episodes[i - 1], ep);
+      var ctx = contextFor(ep);
+      ctx.newest = i === 0;
+      ctx.seasonMark = marks[i];
+      html += stationHtml(ep, ctx);
+    });
+    return html + roadEndHtml(episodes, reflectionIndex);
+  }
+
+  var api = { SEASON_KANJI: SEASON_KANJI, APP_STORE_URL: APP_STORE_URL, isWalkExpired: isWalkExpired, metaLine: metaLine, seasonMarks: seasonMarks, stationHtml: stationHtml,
+    frontierHtml: frontierHtml, gapHtml: gapHtml, reflectionsOf: reflectionsOf, roadEndHtml: roadEndHtml, roadHtml: roadHtml };
+  if (isNode) module.exports = api;
+  else (root.Pilgrim = root.Pilgrim || {}).road = api;
+})(this);

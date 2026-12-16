@@ -1,0 +1,96 @@
+// js/road.test.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const road = require('./road.js');
+const episodes = require('../episodes/episodes.json');
+
+const base = { theme: 'dark', now: new Date(2026, 11, 16), visited: false, returnedSeen: false, whisperReceived: false, resumeAt: null, newest: false, seasonMark: null };
+const ep14 = episodes.find(e => e.number === 14);
+const bare = { number: 20, title: 'Bare Walk', date: '2027-01-10', guide: 'stone', duration: 1800 };
+const newestFirst = episodes.slice().sort((a, b) => b.number - a.number);
+
+test('a station carries its anchor, seal, moon, meta and actions', () => {
+  const html = road.stationHtml(ep14, { ...base, newest: true });
+  [
+    'id="ep-14-warmth-of-analog"', 'data-episode="14"', 'class="seal-svg"', 'class="moon-glyph"', 'Nov 28, 2026 · waning gibbous',
+    '<span class="badge">newest</span>', '52 min', '3 recordings', 'Northwest Austin, Texas', 'clear, 72°F', 'data-listen="14"',
+    'data-whisper="14"', 'a whisper of play', 'the walk ↗', 'data-copy="14"', '<h3 class="st-title">Warmth Of Analog</h3>'
+  ].forEach(part => assert.ok(html.includes(part), part));
+});
+
+test('a station leaves out what an episode does not have', () => {
+  const html = road.stationHtml(bare, base);
+  assert.ok(html.includes('30 min'));
+  ['data-whisper', 'the walk', 'st-summary', 'recording', 'badge', 'class="waiting"', 'season-mark'].forEach(part => assert.ok(!html.includes(part), part));
+});
+
+test('text is escaped everywhere it is printed', () => {
+  const odd = { ...bare, title: 'Rock & <Roll>', summary: 'He said "hi" & left', location: 'A <b>place</b>, Texas' };
+  const html = road.stationHtml(odd, base);
+  assert.ok(html.includes('Rock &amp; &lt;Roll&gt;'));
+  assert.ok(html.includes('He said &quot;hi&quot; &amp; left'));
+  assert.ok(html.includes('A &lt;b&gt;place&lt;/b&gt;, Texas'));
+  assert.ok(!html.includes('<Roll>'));
+  assert.ok(!html.includes('<b>place'));
+});
+
+test('an expired walk page swaps once for the returned line', () => {
+  const expired = { ...ep14, walkPageExpires: '2026-12-01' };
+  const first = road.stationHtml(expired, base);
+  assert.ok(first.includes('data-returned="14"'));
+  assert.ok(first.includes('the walk ↗'));
+  assert.ok(first.includes('This walk has returned to the trail.'));
+  const seen = road.stationHtml(expired, { ...base, returnedSeen: true });
+  assert.ok(seen.includes('This walk has returned to the trail.'));
+  assert.ok(!seen.includes('the walk ↗'));
+  assert.ok(!seen.includes('data-returned'));
+});
+
+test('a resume time shows the waiting pilgrim and a continue button', () => {
+  const html = road.stationHtml(ep14, { ...base, resumeAt: 1366.4 });
+  assert.ok(html.includes('class="waiting"'));
+  assert.ok(html.includes('You stopped at 22:46.'));
+  assert.ok(html.includes('data-listen="14" data-at="1366"'));
+});
+
+test('breeze is lifted on night and star, in the seal and the meta line', () => {
+  const breeze = { ...bare, guide: 'breeze' };
+  const dark = road.stationHtml(breeze, base);
+  assert.ok(dark.includes('#7FA6BA'));
+  assert.ok(!dark.includes('#1B3A4B'));
+  assert.ok(road.stationHtml(breeze, { ...base, theme: 'light' }).includes('#1B3A4B'));
+});
+
+test('season marks fall on the first station of each run of a season', () => {
+  const marks = road.seasonMarks([
+    { date: '2026-11-28' }, { date: '2026-09-12' }, { date: '2026-08-15' }, { date: '2026-07-19' }, { date: '2026-04-01', weather: 'snow' }
+  ]);
+  assert.deepEqual(marks, ['autumn', null, 'summer', null, 'winter']);
+});
+
+test('gaps read the time between walks', () => {
+  assert.equal(road.gapHtml({ date: '2026-09-12' }, { date: '2026-08-15' }), '<div class="gap"><p>Four weeks passed, and autumn arrived</p></div>');
+});
+
+test('the road opens with the next walk and ends where the path began', () => {
+  const html = road.roadHtml(newestFirst, () => ({ ...base }), 'winter', 0);
+  const top = newestFirst[0];
+  assert.ok(html.includes('data-frontier="' + (top.number + 1) + '"'));
+  assert.ok(html.indexOf('data-frontier="') < html.indexOf('data-episode="' + top.number + '"'));
+  assert.equal((html.match(/<section class="station" id=/g) || []).length, newestFirst.length);
+  assert.equal((html.match(/class="gap"/g) || []).length, newestFirst.length - 1);
+  assert.equal((html.match(/class="badge"/g) || []).length, 1);
+  assert.ok(html.includes('Where the path began: <em>Just Begin Walking</em>, Austin, March 30, 2026.'));
+  assert.ok(html.includes('Together, pilgrims have walked'));
+});
+
+test('the road end offers another reflection when there is more than one', () => {
+  const html = road.roadEndHtml(newestFirst, 1);
+  const reflections = road.reflectionsOf(newestFirst);
+  assert.ok(html.includes('class="koan-text"'));
+  assert.equal(html.includes('koan-cycle'), reflections.length > 1);
+});
+
+test('no episodes means no road', () => {
+  assert.equal(road.roadHtml([], () => ({ ...base }), 'winter', 0), '');
+});
