@@ -199,3 +199,7 @@ body.arriving .trail-walker { animation: fade 1.6s ease-out 3.1s both; }
 @media (prefers-reduced-motion: reduce) {
   .hero.arrive *, .hero.arrive *::after, body.arriving .trail-walker, .play-ring::after, .voice { animation: none !important; }
 }
+
+.trail-walker { position: absolute; left: 0; top: 0; width: 44px; height: 70px; z-index: 4; pointer-events: none; transform-origin: 22px 67px; will-change: transform; }
+.trail-walker svg { width: 100%; height: 100%; overflow: visible; }
+.trail-walker .lantern-glow { left: 33px; top: 52px; animation: breath 4.5s ease-in-out infinite; }
