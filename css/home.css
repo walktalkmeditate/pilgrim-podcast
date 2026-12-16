@@ -206,3 +206,6 @@ body.arriving .trail-walker { animation: fade 1.6s ease-out 3.1s both; }
 .trail-walker .lantern-glow { left: 33px; top: 52px; animation: breath 4.5s ease-in-out infinite; }
 
 [data-theme="star"] .hero-glow { opacity: .5; }
+@media (max-width: 760px) {
+  .voice { white-space: normal; max-width: 80vw; }
+}
