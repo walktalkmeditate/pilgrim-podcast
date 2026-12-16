@@ -176,3 +176,44 @@ test('after a failure the walk does not claim to be playing, and play retries', 
   assert.ok(!s.events.some(e => e[0] === 'episode_pause'));
   assert.equal(s.events[s.events.length - 1][0], 'episode_play');
 });
+
+test('playing a finished walk again counts as a new play, with its own progress', async () => {
+  const s = setup();
+  s.player.load(ep);
+  await s.player.play();
+  s.audio.tick(800);
+  s.audio.finish();
+  s.audio.currentTime = 0;
+  await s.player.play();
+  s.audio.tick(800);
+  const after = s.events.map(e => e[0]).slice(s.events.findIndex(e => e[0] === 'episode_ended') + 1);
+  assert.deepEqual(after, ['episode_play', 'episode_progress']);
+});
+
+test('a start time past the end of the walk starts it from the beginning', () => {
+  const s = setup();
+  s.player.load(ep, 99999);
+  assert.equal(s.audio.currentTime, 0);
+  const t = setup();
+  t.player.load(ep, -4);
+  assert.equal(t.audio.currentTime, 0);
+});
+
+test('a seek before the audio is ready wins over the saved place', () => {
+  const s = setup();
+  s.storage.setItem('resume-ep-14', '900');
+  s.player.load(ep);
+  s.player.skip(-15);
+  s.audio.dispatchEvent(new Event('loadedmetadata'));
+  assert.equal(s.audio.currentTime, 885);
+});
+
+test('trying again before the audio is ready keeps the place it was going to', async () => {
+  const s = setup();
+  s.storage.setItem('resume-ep-14', '900');
+  s.player.load(ep);
+  s.audio.currentTime = 0;
+  await s.player.retry();
+  s.audio.dispatchEvent(new Event('loadedmetadata'));
+  assert.equal(s.audio.currentTime, 900);
+});

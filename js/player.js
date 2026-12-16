@@ -54,6 +54,8 @@
       if (!ep) return;
       track('episode_ended', props());
       resume.clearResume(ep.number, storage);
+      started = false;
+      marks = {};
       emit('ended');
     });
     audio.addEventListener('error', function () { if (ep) fail(); });
@@ -63,8 +65,9 @@
       episode: function () { return ep; },
       load: function (episode, at) {
         if (ep && ep.number === episode.number && at == null) return;
-        var saved = resume.readResume(episode.number, storage);
-        var start = at != null ? at : saved && saved < episode.duration - NEAR_END ? saved : 0;
+        var saved = resume.readResume(episode.number, storage), start;
+        if (at != null) start = at >= 0 && at < episode.duration ? at : 0;
+        else start = saved && saved < episode.duration - NEAR_END ? saved : 0;
         ep = episode; started = false; failed = false; marks = {}; lastSaved = start;
         audio.src = episode.audioUrl || '';
         audio.playbackRate = RATES[rateIndex];
@@ -97,7 +100,9 @@
       },
       seek: function (t) {
         if (!ep) return;
-        audio.currentTime = Math.max(0, Math.min(ep.duration - 0.5, t));
+        var target = Math.max(0, Math.min(ep.duration - 0.5, t));
+        if (pendingSeek != null) pendingSeek = target;
+        audio.currentTime = target;
         emit('time');
       },
       skip: function (delta) { api.seek(time() + delta); },
@@ -112,7 +117,7 @@
       playing: function () { return !!ep && !audio.paused && !failed; },
       retry: function () {
         if (!ep) return Promise.resolve(false);
-        var t = time();
+        var t = pendingSeek != null ? pendingSeek : time();
         audio.src = ep.audioUrl || '';
         pendingSeek = t > 0 ? t : null;
         return api.play();
