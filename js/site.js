@@ -60,6 +60,11 @@
     state.player = P.player.createPlayer(audio, { track: track });
     state.room = P.room.mount({ episodes: state.episodes, player: state.player, track: track });
     P.dock.mount({ player: state.player, onOpen: function (n) { state.room.open(n, null, { paused: !state.player.playing() }); } });
+    P.lockScreen.bind(state.player, {
+      mediaSession: root.navigator.mediaSession, MediaMetadata: root.MediaMetadata,
+      nextOf: state.room.newerOf, guideName: P.captions.guideName,
+      open: function (n) { state.room.open(n); }
+    });
     state.room.sync();
     scrollToHash('auto');
   }
