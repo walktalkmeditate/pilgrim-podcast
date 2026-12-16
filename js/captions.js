@@ -5,7 +5,12 @@
   var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
     'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
-  function numberWord(n) { return n >= 0 && n < NUMBER_WORDS.length ? NUMBER_WORDS[n] : String(n); }
+  var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  function numberWord(n) {
+    if (n >= 0 && n < NUMBER_WORDS.length) return NUMBER_WORDS[n];
+    if (n > 20 && n < 100 && n === Math.floor(n)) return TENS[Math.floor(n / 10)] + (n % 10 ? '-' + NUMBER_WORDS[n % 10] : '');
+    return String(n);
+  }
   function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function daysBetween(newerIso, olderIso) { return Math.round((astro.parseDate(newerIso) - astro.parseDate(olderIso)) / 864e5); }
 

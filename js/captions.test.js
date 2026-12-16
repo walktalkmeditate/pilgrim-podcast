@@ -19,13 +19,17 @@ test('gapCaption adds the season that arrived', () => {
   assert.equal(c.gapCaption('2026-11-28', '2026-09-12'), 'two months passed');
 });
 
-test('numbers stay words up to twenty, then digits', () => {
+test('numbers stay words up to ninety-nine, then digits', () => {
   assert.equal(c.numberWord(14), 'fourteen');
   assert.equal(c.numberWord(20), 'twenty');
-  assert.equal(c.numberWord(25), '25');
+  assert.equal(c.numberWord(21), 'twenty-one');
+  assert.equal(c.numberWord(40), 'forty');
+  assert.equal(c.numberWord(99), 'ninety-nine');
+  assert.equal(c.numberWord(100), '100');
   assert.equal(c.walksSoFar(14), 'Fourteen walks so far');
   assert.equal(c.walksSoFar(1), 'One walk so far');
-  assert.equal(c.walksSoFar(25), '25 walks so far');
+  assert.equal(c.walksSoFar(25), 'Twenty-five walks so far');
+  assert.equal(c.walksSoFar(120), '120 walks so far');
 });
 
 test('clock, runtime and talkedFor format durations', () => {
