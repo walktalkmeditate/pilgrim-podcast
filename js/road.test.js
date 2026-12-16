@@ -94,3 +94,8 @@ test('the road end offers another reflection when there is more than one', () =>
 test('no episodes means no road', () => {
   assert.equal(road.roadHtml([], () => ({ ...base }), 'winter', 0), '');
 });
+
+test('the guide name carries its color as a variable so the day theme can deepen it', () => {
+  assert.ok(road.metaLine(ep14, 'light').includes('<span class="guide" style="--g:#C2A68C">Drift</span>'));
+  assert.ok(road.metaLine({ ...bare, guide: 'breeze' }, 'dark').includes('style="--g:#7FA6BA"'));
+});

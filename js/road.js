@@ -22,7 +22,7 @@
   function metaLine(ep, theme) {
     var parts = [captions.runtime(ep.duration)];
     if (ep.recordingCount) parts.push(ep.recordingCount + (ep.recordingCount === 1 ? ' recording' : ' recordings'));
-    parts.push('<span class="guide" style="color:' + ink.guideColor(ep.guide, theme) + '">' + esc(captions.guideName(ep.guide)) + '</span>');
+    parts.push('<span class="guide" style="--g:' + ink.guideColor(ep.guide, theme) + '">' + esc(captions.guideName(ep.guide)) + '</span>');
     if (ep.location) parts.push(esc(captions.placeLabel(ep.location)));
     if (ep.weather) parts.push(esc(weather.weatherLabel(ep.weather)));
     return parts.join(DOT);
@@ -114,8 +114,40 @@
     return html + roadEndHtml(episodes, reflectionIndex);
   }
 
+  function contextFor(theme, now) {
+    var store = P.resume;
+    return function (ep) {
+      return {
+        theme: theme, now: now,
+        visited: store.hasFlag('visited-ep-' + ep.number),
+        returnedSeen: store.hasFlag('returned-ep-' + ep.number),
+        whisperReceived: store.hasFlag('whisper-received-' + ep.number),
+        resumeAt: store.readResume(ep.number)
+      };
+    };
+  }
+  function revealSeals(inner) {
+    inner.querySelectorAll('.station').forEach(function (station) {
+      var svg = station.querySelector('.station-seal svg.seal-svg');
+      if (!svg || station.classList.contains('visited')) return;
+      var reveal = Seal.animate(svg);
+      new root.IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (e) { if (e.isIntersecting) { reveal(); observer.disconnect(); } });
+      }, { threshold: .4 }).observe(svg);
+    });
+  }
+  function mount(opts) {
+    var rootEl = opts.root, inner = rootEl.querySelector('#road-inner'), episodes = opts.episodes;
+    var reflectionIndex = Math.floor(Math.random() * Math.max(1, reflectionsOf(episodes).length));
+    inner.innerHTML = roadHtml(episodes, contextFor(P.theme.current(), new Date()), astro.seasonOf(new Date()), reflectionIndex);
+    revealSeals(inner);
+    return {
+      layout: function () { return null; },
+      newestSeal: function () { return rootEl.querySelector('.station[data-episode] .station-seal'); }
+    };
+  }
   var api = { SEASON_KANJI: SEASON_KANJI, APP_STORE_URL: APP_STORE_URL, isWalkExpired: isWalkExpired, metaLine: metaLine, seasonMarks: seasonMarks, stationHtml: stationHtml,
-    frontierHtml: frontierHtml, gapHtml: gapHtml, reflectionsOf: reflectionsOf, roadEndHtml: roadEndHtml, roadHtml: roadHtml };
+    frontierHtml: frontierHtml, gapHtml: gapHtml, reflectionsOf: reflectionsOf, roadEndHtml: roadEndHtml, roadHtml: roadHtml, mount: mount };
   if (isNode) module.exports = api;
   else (root.Pilgrim = root.Pilgrim || {}).road = api;
 })(this);
