@@ -1,4 +1,3 @@
-// js/resume.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const r = require('./resume.js');

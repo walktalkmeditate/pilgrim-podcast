@@ -1,4 +1,3 @@
-/* css/home.css */
 .hero { position: relative; height: min(100svh, 1000px); min-height: 640px; overflow: hidden; z-index: 1; }
 .hero.pre > *, body.pre-arrival .trail-walker { opacity: 0; }
 .kicker { font-family: var(--ui); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--stone); margin: 0; }

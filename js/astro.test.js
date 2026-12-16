@@ -1,4 +1,3 @@
-// js/astro.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const astro = require('./astro.js');

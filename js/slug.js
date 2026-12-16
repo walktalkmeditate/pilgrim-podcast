@@ -1,4 +1,3 @@
-// js/slug.js
 (function (root) {
   'use strict';
 

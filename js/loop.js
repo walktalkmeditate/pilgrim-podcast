@@ -1,4 +1,3 @@
-// js/loop.js
 (function (root) {
   'use strict';
   var tasks = [], rafId = 0, last = 0, awakeUntil = 0;

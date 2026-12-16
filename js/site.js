@@ -1,4 +1,3 @@
-// js/site.js
 (function (root) {
   'use strict';
   var P = root.Pilgrim, doc = root.document;

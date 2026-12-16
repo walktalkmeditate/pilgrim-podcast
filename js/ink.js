@@ -1,4 +1,3 @@
-// js/ink.js
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports;

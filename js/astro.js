@@ -1,4 +1,3 @@
-// js/astro.js
 (function (root) {
   'use strict';
 

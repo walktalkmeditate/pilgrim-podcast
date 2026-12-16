@@ -1,4 +1,3 @@
-// js/hero-walker.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const walker = require('./hero-walker.js');

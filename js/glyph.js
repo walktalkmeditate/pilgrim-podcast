@@ -1,4 +1,3 @@
-// js/glyph.js
 (function (root) {
   'use strict';
 

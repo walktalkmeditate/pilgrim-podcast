@@ -1,4 +1,3 @@
-// js/sky.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const sky = require('./sky.js');

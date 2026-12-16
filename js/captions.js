@@ -1,4 +1,3 @@
-// js/captions.js
 (function (root) {
   'use strict';
   var astro = typeof module !== 'undefined' && module.exports ? require('./astro.js') : root.Pilgrim.astro;

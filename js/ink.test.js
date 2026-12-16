@@ -1,4 +1,3 @@
-// js/ink.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const ink = require('./ink.js');

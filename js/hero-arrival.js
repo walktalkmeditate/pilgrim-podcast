@@ -1,4 +1,3 @@
-// js/hero-arrival.js
 (function (root) {
   'use strict';
   var P = root.Pilgrim, doc = root.document, sky = P.sky;

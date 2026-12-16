@@ -1,4 +1,3 @@
-// js/hero-walker.js
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports;

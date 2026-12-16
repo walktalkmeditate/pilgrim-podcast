@@ -1,4 +1,3 @@
-// js/hero-life.js
 (function (root) {
   'use strict';
   var P = root.Pilgrim, sky = P.sky;

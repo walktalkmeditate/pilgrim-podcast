@@ -1,4 +1,3 @@
-// js/road.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const road = require('./road.js');

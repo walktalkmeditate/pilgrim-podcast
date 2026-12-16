@@ -1,4 +1,3 @@
-// js/resume.js
 (function (root) {
   'use strict';
 
