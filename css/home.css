@@ -95,3 +95,7 @@
 @media (prefers-reduced-motion: reduce) {
   .frontier .mist, .station-seal svg, .whisper-btn.playing .whisper-icon, .waiting .lantern-glow { animation: none !important; }
 }
+
+.scroll-sound-invite, .scroll-sound-mute { position: fixed; left: 18px; bottom: 18px; z-index: 60; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(var(--ink-rgb), .22); background: rgba(var(--paper-rgb), .72); backdrop-filter: blur(6px); font-family: var(--ui); font-size: 12px; letter-spacing: .08em; color: rgba(var(--ink-rgb), .75); transition: opacity .4s, color .3s; }
+.scroll-sound-invite:hover, .scroll-sound-mute:hover { color: var(--ink); }
+.scroll-sound-invite.hidden { opacity: 0; pointer-events: none; }

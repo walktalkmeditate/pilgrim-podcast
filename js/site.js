@@ -50,6 +50,7 @@
     doc.getElementById('theme-toggle').addEventListener('click', function () { P.theme.cycle(); });
     doc.addEventListener('pilgrim:theme', renderToggle);
     renderToggle();
+    P.scrollSound.init();
     root.addEventListener('hashchange', function () { scrollToHash('smooth'); });
     var resizeTimer = 0;
     root.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 150); });
