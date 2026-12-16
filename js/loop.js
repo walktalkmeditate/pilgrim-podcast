@@ -6,7 +6,14 @@
     rafId = 0;
     var time = tm / 1000, dt = last ? Math.min(.05, time - last) : 1 / 60, more = false;
     last = time;
-    for (var i = 0; i < tasks.length; i++) if (tasks[i](dt, time)) more = true;
+    for (var i = 0; i < tasks.length; i++) {
+      try {
+        if (tasks[i](dt, time)) more = true;
+      } catch (err) {
+        if (root.console) root.console.error('Night Road stopped a failing animation', err);
+        tasks.splice(i--, 1);
+      }
+    }
     if (more || tm < awakeUntil) rafId = root.requestAnimationFrame(frame);
     else last = 0;
   }
