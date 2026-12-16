@@ -64,7 +64,11 @@
       if (root.console) root.console.error('Night Road could not load episodes/episodes.json', err);
       return [];
     });
-    Promise.all([episodesLoaded, doc.fonts ? doc.fonts.ready : null]).then(function (loaded) { start(loaded[0]); });
+    var voicesLoaded = loadJson('episodes/voices.json').catch(function (err) {
+      if (root.console) root.console.warn('Voices on the wind unavailable', err);
+      return [];
+    });
+    Promise.all([episodesLoaded, voicesLoaded, doc.fonts ? doc.fonts.ready : null]).then(function (loaded) { start(loaded[0], loaded[1]); });
   }
 
   P.track = track;
