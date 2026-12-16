@@ -94,6 +94,17 @@
     band.addEventListener('pointermove', function (e) { if (dragging) seekTo(ctx, e); });
     band.addEventListener('pointerup', function () { dragging = false; });
     band.addEventListener('pointercancel', function () { dragging = false; });
+    // ← and → come from the room's own keys; the slider adds the rest of the slider keys.
+    var SLIDER_KEYS = { ArrowUp: 30, ArrowDown: -15, PageUp: 300, PageDown: -300 };
+    band.addEventListener('keydown', function (e) {
+      if (!walk || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.key === 'Home') ctx.player.seek(0);
+      else if (e.key === 'End') ctx.player.seek(ctx.ep.duration);
+      else if (SLIDER_KEYS[e.key]) ctx.player.skip(SLIDER_KEYS[e.key]);
+      else return;
+      e.preventDefault();
+      P.loop.wake(.5);
+    });
   }
   function rebuild(ctx) {
     build(ctx);

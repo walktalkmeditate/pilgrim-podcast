@@ -74,9 +74,9 @@
       el.classList.add('open');
       el.setAttribute('aria-hidden', 'false');
       doc.body.classList.add('in-room');
+      $('room-state').focus({ preventScroll: true });
       each('show');
       announceRoom(true);
-      $('room-state').focus({ preventScroll: true });
     }
     function hide() {
       if (!ctx.open) return;
@@ -87,7 +87,10 @@
       setInert(false);
       each('close');
       announceRoom(false);
-      if (opener && doc.contains(opener)) { opener.focus({ preventScroll: true }); return; }
+      if (opener && doc.contains(opener)) {
+        opener.focus({ preventScroll: true });
+        if (doc.activeElement === opener) return;
+      }
       var seal = ctx.ep && doc.querySelector('.station[data-episode="' + ctx.ep.number + '"] .station-seal');
       if (seal) { seal.scrollIntoView({ block: 'center' }); seal.focus({ preventScroll: true }); }
     }
@@ -106,7 +109,8 @@
       var wasOpen = ctx.open;
       P.resume.setFlag('visited-ep-' + number);
       var changed = !ctx.ep || ctx.ep.number !== number;
-      if (changed || ctx.ending || at != null) {
+      var keepEnding = !changed && ctx.ending && at == null && how.paused;
+      if (!keepEnding && (changed || ctx.ending || at != null)) {
         ctx.ending = false;
         ctx.leaving = null;
         if (changed) {
@@ -187,9 +191,9 @@
       b.addEventListener('click', function () { player.skip(+b.dataset.skip); P.loop.wake(.5); });
     });
     doc.addEventListener('keydown', function (e) {
-      if (!ctx.open) return;
+      if (!ctx.open || e.altKey || e.metaKey || e.ctrlKey) return;
       if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-      if (e.key === ' ' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); player.toggle(); }
+      if (e.key === ' ' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); if (!e.repeat) player.toggle(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); player.skip(-15); P.loop.wake(.5); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); player.skip(30); P.loop.wake(.5); }
     });
@@ -208,7 +212,12 @@
     });
     player.on(function (e) {
       if (e.type === 'error') $('room-error').hidden = false;
-      if (e.type === 'play') { $('room-error').hidden = true; P.loop.wake(1); }
+      if (e.type === 'play') {
+        $('room-error').hidden = true;
+        if (ctx.ending) { ctx.ending = false; ctx.leaving = null; each('episode'); }
+        doc.dispatchEvent(new root.CustomEvent('pilgrim:playing', { detail: { number: player.episode().number } }));
+        P.loop.wake(1);
+      }
       if (e.type === 'ended') { ctx.ending = true; each('ended'); P.loop.wake(1); }
     });
     P.loop.add(tick);

@@ -336,6 +336,7 @@
     returnedCeremony(rootEl);
     recolorOnTheme(rootEl, eps);
     root.document.addEventListener('pilgrim:room', function (e) { if (e.detail.open) whisperPlayer.stop(); });
+    root.document.addEventListener('pilgrim:playing', function () { whisperPlayer.stop(); });
   }
   function mount(opts) {
     var rootEl = opts.root, inner = rootEl.querySelector('#road-inner'), episodes = opts.episodes;
