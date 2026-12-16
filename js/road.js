@@ -158,11 +158,164 @@
       '<g mask="url(#rl-mask)"><path d="' + ink.pathFrom(pts) + '" fill="none" style="stroke:rgba(var(--ink-rgb),.07)" stroke-width="22" filter="url(#wash-blur)"/><path d="' + d + '" style="fill:rgba(var(--ink-rgb),.8)" filter="url(#brush-edge)"/></g>';
     return pts;
   }
+  function byNumber(episodes) {
+    var map = {};
+    episodes.forEach(function (e) { map[e.number] = e; });
+    return map;
+  }
+  function prefersReducedMotion() { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  var whisperPlayer = (function () {
+    var audio = null, button = null;
+    function stop() {
+      if (audio) audio.pause();
+      if (button) button.classList.remove('playing');
+      audio = null; button = null;
+    }
+    function toggle(btn, ep, track) {
+      if (button === btn && audio && !audio.paused) { stop(); return; }
+      stop();
+      var category = ink.whisperCategory(ep.whisper), a = new root.Audio(ep.whisper);
+      function release() { if (audio === a) { audio = null; button = null; } }
+      audio = a; button = btn;
+      btn.classList.add('playing');
+      root.document.dispatchEvent(new root.CustomEvent('pilgrim:whisper', { detail: { number: ep.number } }));
+      a.addEventListener('ended', function () {
+        btn.classList.remove('playing');
+        btn.classList.add('received');
+        P.resume.setFlag('whisper-received-' + ep.number);
+        release();
+      });
+      a.addEventListener('error', function () { btn.classList.remove('playing'); release(); });
+      a.play().then(function () {
+        track('whisper_played', { number: ep.number, title: ep.title, category: category });
+      }).catch(function () { btn.classList.remove('playing'); release(); });
+    }
+    return { toggle: toggle };
+  })();
+
+  function copyText(text) {
+    if (root.navigator.clipboard && root.isSecureContext) {
+      return root.navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    }
+    return new Promise(function (resolve) {
+      var doc = root.document, ta = doc.createElement('textarea'), ok = false;
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.opacity = '0';
+      doc.body.appendChild(ta);
+      ta.select();
+      try { ok = doc.execCommand('copy'); } catch (e) { ok = false; }
+      doc.body.removeChild(ta);
+      resolve(ok);
+    });
+  }
+  function copyLink(btn, ep, track) {
+    if (btn.classList.contains('copied')) return;
+    copyText(slug.shareLink(ep)).then(function (ok) {
+      if (!ok) return;
+      track('share_copied', { number: ep.number, title: ep.title });
+      btn.classList.add('copied');
+      btn.textContent = 'link copied';
+      setTimeout(function () { btn.classList.remove('copied'); btn.textContent = 'copy link'; }, 1400);
+    });
+  }
+
+  function hoverPreview(rootEl, eps) {
+    if (!root.matchMedia('(hover: hover)').matches) return;
+    var interacted = false, audio = null, startTimer = 0, fadeTimer = 0, fadeInterval = 0;
+    function noteGesture() { interacted = true; }
+    root.addEventListener('pointerdown', noteGesture, { once: true });
+    root.addEventListener('keydown', noteGesture, { once: true });
+    function stop() {
+      clearTimeout(startTimer); clearTimeout(fadeTimer); clearInterval(fadeInterval);
+      if (audio) { audio.pause(); audio = null; }
+    }
+    rootEl.querySelectorAll('.station-seal[data-seal]').forEach(function (seal) {
+      var ep = eps[seal.dataset.seal];
+      seal.addEventListener('mouseenter', function () {
+        if (!interacted) return;
+        stop();
+        startTimer = setTimeout(function () {
+          var a = new root.Audio(ep.audioUrl);
+          audio = a;
+          a.volume = .15;
+          a.addEventListener('loadedmetadata', function () { if (audio === a) a.currentTime = Math.floor(ep.duration / 3); });
+          a.play().catch(function () {});
+          fadeTimer = setTimeout(function () {
+            fadeInterval = setInterval(function () {
+              if (audio === a && a.volume > .02) a.volume = Math.max(0, a.volume - .02);
+              else stop();
+            }, 100);
+          }, 5000);
+        }, 2000);
+      });
+      seal.addEventListener('mouseleave', stop);
+      seal.addEventListener('click', stop);
+    });
+  }
+
+  function returnedCeremony(rootEl) {
+    rootEl.querySelectorAll('[data-returned]').forEach(function (swap) {
+      function done() {
+        swap.classList.add('returned');
+        P.resume.setFlag('returned-ep-' + swap.dataset.returned);
+      }
+      if (prefersReducedMotion()) { swap.classList.add('instant'); done(); return; }
+      new root.IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (e) { if (e.isIntersecting) { setTimeout(done, 900); observer.disconnect(); } });
+      }, { threshold: .8 }).observe(swap);
+    });
+  }
+
+  function recolorOnTheme(rootEl, eps) {
+    root.document.addEventListener('pilgrim:theme', function (e) {
+      rootEl.querySelectorAll('.station[data-guide="breeze"]').forEach(function (station) {
+        var ep = eps[station.dataset.episode], color = ink.guideColor(ep.guide, e.detail.theme), guide = station.querySelector('.st-meta .guide');
+        station.querySelector('.station-seal').innerHTML = Seal.generate(ep, 136, color);
+        if (guide) guide.style.setProperty('--g', color);
+      });
+    });
+  }
+
+  var koanBusy = false;
+  function cycleKoan(rootEl, episodes) {
+    var reflections = reflectionsOf(episodes), text = rootEl.querySelector('.koan-text');
+    if (koanBusy || !text || reflections.length < 2) return;
+    var current = reflections.indexOf(text.textContent), next;
+    do { next = Math.floor(Math.random() * reflections.length); } while (next === current);
+    koanBusy = true;
+    text.classList.add('fading');
+    setTimeout(function () { text.textContent = reflections[next]; text.classList.remove('fading'); koanBusy = false; }, 400);
+  }
+
+  function wireActions(rootEl, episodes, opts) {
+    var eps = byNumber(episodes);
+    rootEl.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-listen]');
+      if (t) { opts.onListen(+t.dataset.listen, t.dataset.at ? +t.dataset.at : null); return; }
+      t = e.target.closest('.station-seal[data-seal]');
+      if (t) {
+        var ep = eps[t.dataset.seal];
+        opts.track('seal_click', { number: ep.number, title: ep.title, guide: ep.guide });
+        opts.onListen(ep.number, null);
+        return;
+      }
+      t = e.target.closest('[data-whisper]');
+      if (t) { whisperPlayer.toggle(t, eps[t.dataset.whisper], opts.track); return; }
+      t = e.target.closest('[data-copy]');
+      if (t) { copyLink(t, eps[t.dataset.copy], opts.track); return; }
+      if (e.target.closest('.koan-cycle')) cycleKoan(rootEl, episodes);
+    });
+    hoverPreview(rootEl, eps);
+    returnedCeremony(rootEl);
+    recolorOnTheme(rootEl, eps);
+  }
   function mount(opts) {
     var rootEl = opts.root, inner = rootEl.querySelector('#road-inner'), episodes = opts.episodes;
     var reflectionIndex = Math.floor(Math.random() * Math.max(1, reflectionsOf(episodes).length));
     inner.innerHTML = roadHtml(episodes, contextFor(P.theme.current(), new Date()), astro.seasonOf(new Date()), reflectionIndex);
     revealSeals(inner);
+    wireActions(rootEl, episodes, opts);
     return {
       layout: function () {
         var pts = paintRoadLine(rootEl);
