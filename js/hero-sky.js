@@ -8,7 +8,7 @@
 
   var DESKTOP_ANCHORS = [[.585, .6], [.70, .53], [.765, .43], [.735, .32], [.775, .21], [.755, .1]];
   var PHONE_ANCHORS = [[.08, 40], [.3, 10], [.52, 46], [.74, 8], [.93, 30]];
-  var box = null, wired = false;
+  var box = null, wired = false, freshNumber = null;
 
   function skyStarLayout(walks, anchors) {
     var curve = ink.catmull(anchors, 40), L = [0];
@@ -42,7 +42,7 @@
     var html = '<svg aria-hidden="true"><path class="walk-line" d="' + ink.pathFrom(stars) + '"/></svg>';
     stars.forEach(function (st, i) {
       var e = st.ep, rs = ink.seeded('star-' + e.number);
-      html += '<button type="button" class="walk-star' + (e === newest ? ' newest' : '') + '" data-listen="' + e.number + '" aria-label="Listen to episode ' + e.number + ', ' + ink.escapeHtml(e.title) + '"' +
+      html += '<button type="button" class="walk-star' + (e === newest ? ' newest' : '') + (e.number === freshNumber ? ' fresh' : '') + '" data-listen="' + e.number + '" aria-label="Listen to episode ' + e.number + ', ' + ink.escapeHtml(e.title) + '"' +
         ' style="left:' + st.x.toFixed(1) + 'px;top:' + st.y.toFixed(1) + 'px;--c:' + ink.guideColor(e.guide, theme) + ';--s:' + (st.size * grow).toFixed(1) + 'px;--i:' + i + ';--per:' + (3 + rs() * 3).toFixed(1) + 's;--ph:' + (-rs() * 5).toFixed(1) + 's">' +
         '<span class="dot"></span><span class="tip"><b>' + e.number + '</b>' + ink.escapeHtml(e.title) + '<em>' + ink.escapeHtml(captions.guideName(e.guide)) + ' · ' + captions.shortDate(e.date) + '</em></span></button>';
     });
@@ -73,8 +73,10 @@
     streak.style.top = star.style.top;
     streak.addEventListener('animationend', function () {
       streak.remove();
-      flare(star);
-      star.classList.add('fresh');
+      freshNumber = +star.dataset.listen;
+      var live = box.querySelector('.walk-star[data-listen="' + freshNumber + '"]');
+      flare(live);
+      live.classList.add('fresh');
     });
     box.appendChild(streak);
   }
@@ -97,7 +99,7 @@
       P.resume.saveSeenNewest(newest.number);
       var star = box.querySelector('.walk-star[data-listen="' + newest.number + '"]');
       if (!star) return;
-      if (ctx.reduce) star.classList.add('fresh');
+      if (ctx.reduce) { freshNumber = newest.number; star.classList.add('fresh'); }
       else shootingStar(ctx, star);
     }
   };
