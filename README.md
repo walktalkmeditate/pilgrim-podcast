@@ -4,8 +4,12 @@ Real voices from the path. Each episode is one walk, recorded by a pilgrim and n
 
 **[podcast.pilgrimapp.org](https://podcast.pilgrimapp.org)**
 
-A walking podcast presented as a vertical journey. Each episode is a goshuin-style seal on a winding path. Scroll to explore, click to listen.
+The site is the Night Road: an ink-wash night scene under tonight's real moon, then every episode as a station on a brush-stroke path, newest first. It is drawn with plain HTML, CSS and JavaScript, with no framework and no npm dependencies. Episodes come from `episodes/episodes.json`, which the publishing pipeline writes; `episodes/voices.json` holds the lines that drift across the hero.
 
-Built with vanilla HTML, CSS, and JavaScript. No frameworks, no build step. Episodes are defined in `episodes/episodes.json` and rendered as an interactive journey map with seasonal themes, scroll-reactive ambient sound, and a real-time moon phase.
+- Tests: `node --test`
+- Preview: `python3 -m http.server 8000`, then open http://localhost:8000/
+- Screenshots: `scripts/shoot.sh NAME [PAGE] [WIDTH] [HEIGHT] [THEME]` writes `.shots/NAME.png`
+
+Design: `docs/superpowers/specs/2026-12-16-night-road-redesign-design.md`.
 
 Part of [Pilgrim](https://pilgrimapp.org) — mindful walking.
