@@ -28,3 +28,16 @@ test('station actions name their episode for screen readers', () => {
   assert.ok(html.includes('data-listen="14" aria-label="Listen to episode 14, Warmth Of Analog"'));
   assert.ok(html.includes('data-copy="14" aria-label="Copy link to episode 14, Warmth Of Analog"'));
 });
+
+test('the room covers the page controls that stay fixed on screen', () => {
+  const css = ['tokens.css', 'home.css', 'room.css'].map(f => fs.readFileSync(path.join(__dirname, '..', 'css', f), 'utf8')).join('\n');
+  const zOf = selector => {
+    const rule = css.match(new RegExp('(?:^|\\n|,\\s*)' + selector.replace('.', '\\.') + '\\s*[,{][^}]*z-index:\\s*(\\d+)'));
+    assert.ok(rule, 'no z-index for ' + selector);
+    return Number(rule[1]);
+  };
+  for (const control of ['.theme-toggle', '.scroll-sound-invite', '.scroll-sound-mute']) {
+    assert.ok(zOf('.room') > zOf(control), `.room must sit above ${control}`);
+  }
+  assert.ok(zOf('.room') < zOf('.grain'), 'the paper grain stays on top of the room');
+});

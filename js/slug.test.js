@@ -27,3 +27,13 @@ test('parseEpisodeHash accepts both anchor forms and rejects everything else', (
   assert.equal(slug.parseEpisodeHash(''), null);
   assert.equal(slug.parseEpisodeHash(undefined), null);
 });
+
+test('parseListenHash reads the room links', () => {
+  assert.deepEqual(slug.parseListenHash('#listen-14'), { number: 14, at: null });
+  assert.deepEqual(slug.parseListenHash('#listen-14@1328'), { number: 14, at: 1328 });
+  assert.deepEqual(slug.parseListenHash('#listen-14@13.5'), { number: 14, at: 13.5 });
+  assert.equal(slug.parseListenHash('#listen-'), null);
+  assert.equal(slug.parseListenHash('#listen-14@'), null);
+  assert.equal(slug.parseListenHash('#ep-14'), null);
+  assert.equal(slug.parseListenHash(undefined), null);
+});

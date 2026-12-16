@@ -21,7 +21,7 @@ function rules(css) {
 }
 
 const tokens = rules(read('tokens.css'));
-const page = rules(read('scene.css')).concat(rules(read('home.css')));
+const page = ['scene.css', 'home.css', 'room.css'].flatMap(file => rules(read(file)));
 function tokensFor(theme) {
   const blocks = { light: [':root'], dark: [':root', '[data-theme="dark"]'], star: [':root', '[data-theme="dark"]', '[data-theme="star"]'] }[theme];
   const vars = {};
@@ -53,7 +53,8 @@ function colorOf(selector) {
 }
 
 const SMALL_TEXT = ['.moon-cap', '.resting', '.st-meta', '.st-summary', '.st-phase', '.act', '.act-link', '.walk-returned', '.gap p', '.road-end p', '.koan-text',
-  '.footer-links a', '.footer-craft', '.kicker', '.badge', '.copy-link.copied', '.newest-meta', '.hero-cue', '.walk-star .tip em'];
+  '.footer-links a', '.footer-craft', '.kicker', '.badge', '.copy-link.copied', '.newest-meta', '.hero-cue', '.walk-star .tip em',
+  '.room-meta', '.room-close', '.room-transport button', '.room-time', '.room-time .status', '.room-error', '.room-error button'];
 
 for (const theme of ['light', 'dark', 'star']) {
   const vars = tokensFor(theme), paper = hex(vars['--paper']);

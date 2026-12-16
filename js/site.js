@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   var P = root.Pilgrim, doc = root.document;
-  var state = { episodes: [], road: null, hero: null };
+  var state = { episodes: [], road: null, hero: null, player: null, room: null };
   var STAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L13.6 10.4 L21 12 L13.6 13.6 L12 21 L10.4 13.6 L3 12 L10.4 10.4 Z" fill="currentColor"/></svg>';
 
   function track(event, props) {
@@ -55,6 +55,11 @@
     state.hero.begin();
     P.loop.add(state.hero.tick);
     watchRoad();
+    var audio = new root.Audio();
+    audio.preload = 'metadata';
+    state.player = P.player.createPlayer(audio, { track: track });
+    state.room = P.room.mount({ episodes: state.episodes, player: state.player, track: track });
+    state.room.sync();
     scrollToHash('auto');
   }
   function relayRoad() {

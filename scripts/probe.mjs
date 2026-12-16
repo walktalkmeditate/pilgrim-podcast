@@ -69,7 +69,8 @@ try {
   }
   const body = readFileSync(probeFile, 'utf8');
   const result = await send('Runtime.evaluate', { expression: `(async () => { ${body} })()`, awaitPromise: true, returnByValue: true });
-  if (result.result.exceptionDetails) console.log('EXCEPTION', JSON.stringify(result.result.exceptionDetails).slice(0, 800));
+  if (!result.result) console.log('NO RESULT (did the page navigate away?)', JSON.stringify(result.error || result).slice(0, 400));
+  else if (result.result.exceptionDetails) console.log('EXCEPTION', JSON.stringify(result.result.exceptionDetails).slice(0, 800));
   else console.log(JSON.stringify(result.result.result.value, null, 1));
   if (flags.includes('--problems')) console.log('PROBLEMS', JSON.stringify(problems, null, 1));
   if (flag('shot')) {
