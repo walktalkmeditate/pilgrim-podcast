@@ -126,6 +126,15 @@
     </div>
   </div>
 
+  <div class="dock" id="dock" aria-label="Now playing" aria-hidden="true" inert>
+    <button class="dock-seal" id="dock-open" type="button" aria-label="Return to the Listening Room">
+      <svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="none" style="stroke:rgba(var(--ink-rgb),.15)" stroke-width="1.5"/><circle id="dock-ring" cx="27" cy="27" r="25" fill="none" style="stroke:var(--vermilion)" stroke-width="1.8" stroke-linecap="round" pathLength="1000" stroke-dasharray="0 1000"/></svg>
+      <span class="inner" id="dock-seal-inner"></span>
+    </button>
+    <button class="dock-text" id="dock-open-2" type="button"><span class="dock-title" id="dock-title"></span><span class="dock-time" id="dock-time"></span></button>
+    <button class="dock-toggle" id="dock-toggle" type="button" aria-label="Pause"></button>
+  </div>
+
   <script src="js/seal.js"></script>
   <script src="js/astro.js"></script>
   <script src="js/captions.js"></script>
@@ -151,6 +160,7 @@
   <script src="js/room-walk.js"></script>
   <script src="js/room-corona.js"></script>
   <script src="js/room-ending.js"></script>
+  <script src="js/dock.js"></script>
   <script src="js/scroll-sound.js"></script>
   <script src="js/site.js"></script>
 </body>

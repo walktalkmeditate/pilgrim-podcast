@@ -111,3 +111,23 @@ body.in-room { overflow: hidden; }
   .sky-drift.go { animation: none; }
   .whisper-line, .keep, .room.changing { transition: none; }
 }
+.dock { position: fixed; right: 22px; bottom: 22px; z-index: 45; display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border-radius: 40px; background: rgba(var(--paper-rgb), .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(var(--ink-rgb), .14); box-shadow: 0 10px 40px rgba(0, 0, 0, .25); transform: translateY(140%); transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.dock.show { transform: translateY(0); }
+.dock-seal { position: relative; width: 54px; height: 54px; flex: none; }
+.dock-seal .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.dock-seal .inner { position: absolute; inset: 5px; }
+.dock-seal .inner svg { width: 44px; height: 44px; display: block; }
+.dock-text { text-align: left; line-height: 1.2; }
+.dock-title { display: block; font-style: italic; font-size: 17px; }
+.dock-time { font-family: var(--ui); font-size: 11.5px; color: var(--ink-muted); }
+.dock-toggle { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(var(--ink-rgb), .3); display: grid; place-items: center; }
+.dock-toggle svg { width: 10px; height: 10px; fill: currentColor; }
+@media (max-width: 760px) {
+  .dock { left: 12px; right: 12px; bottom: 12px; }
+  .dock-text { flex: 1; min-width: 0; }
+  .dock-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.docked .scroll-sound-invite, body.docked .scroll-sound-mute { bottom: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock { transition: none; }
+}

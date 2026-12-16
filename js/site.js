@@ -59,6 +59,7 @@
     audio.preload = 'metadata';
     state.player = P.player.createPlayer(audio, { track: track });
     state.room = P.room.mount({ episodes: state.episodes, player: state.player, track: track });
+    P.dock.mount({ player: state.player, onOpen: function (n) { state.room.open(n, null, { paused: !state.player.playing() }); } });
     state.room.sync();
     scrollToHash('auto');
   }
