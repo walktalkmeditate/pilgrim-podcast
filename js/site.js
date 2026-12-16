@@ -30,6 +30,7 @@
     doc.getElementById('road-inner').innerHTML = '<p class="resting">The path is resting. Try again in a moment.</p>';
   }
   function layout() {
+    if (state.pageSky) state.pageSky.resize();
     var roadInfo = state.road ? state.road.layout() : null;
     if (!state.hero) return;
     state.hero.layout();
@@ -56,6 +57,11 @@
     doc.getElementById('theme-toggle').addEventListener('click', function () { P.theme.cycle(); });
     doc.addEventListener('pilgrim:theme', renderToggle);
     renderToggle();
+    var reduce = root.matchMedia('(prefers-reduced-motion: reduce)').matches, page = P.sky.pageSky(doc.getElementById('sky'));
+    state.pageSky = page;
+    page.resize();
+    P.loop.add(function (dt, time) { page.draw(reduce ? 0 : time); return false; });
+    doc.addEventListener('pilgrim:theme', function () { P.loop.wake(.2); });
     P.scrollSound.init();
     root.addEventListener('hashchange', function () { scrollToHash('smooth'); });
     var resizeTimer = 0;

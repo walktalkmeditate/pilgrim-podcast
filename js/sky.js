@@ -123,8 +123,20 @@
     return alive;
   }
 
+  function pageSky(canvas) {
+    var c2d = canvas.getContext('2d'), stars = [], theme = null;
+    return {
+      resize: function () { sizeCanvas(canvas); },
+      draw: function (time) {
+        var t = root.Pilgrim.theme.current(), w = canvas.clientWidth, h = canvas.clientHeight;
+        if (t !== theme) { theme = t; stars = makeStars(t === 'star' ? 340 : 170, 'sky', 1); }
+        c2d.clearRect(0, 0, w, h);
+        if (t !== 'light') drawStars(c2d, stars, w, h, time, t === 'star' ? .9 : .75, root.scrollY * .08);
+      }
+    };
+  }
   var api = { SEASON_COUNT: SEASON_COUNT, cssVar: cssVar, sizeCanvas: sizeCanvas, makeStars: makeStars, drawStars: drawStars, seasonParticles: seasonParticles,
-    drawSeasonParticles: drawSeasonParticles, spawnMeteor: spawnMeteor, drawMeteors: drawMeteors, spawnFlock: spawnFlock, drawFlocks: drawFlocks, drawRings: drawRings };
+    drawSeasonParticles: drawSeasonParticles, spawnMeteor: spawnMeteor, drawMeteors: drawMeteors, spawnFlock: spawnFlock, drawFlocks: drawFlocks, drawRings: drawRings, pageSky: pageSky };
   if (isNode) module.exports = api;
   else (root.Pilgrim = root.Pilgrim || {}).sky = api;
 })(this);
