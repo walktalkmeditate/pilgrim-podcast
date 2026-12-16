@@ -44,7 +44,9 @@
       if (!walker.el.firstChild) walker.el.innerHTML = '<div class="lantern-glow"></div>' + ink.pilgrimSvg();
     },
     road: function (ctx, info) {
-      if (!ctx.heroPts || !info || !info.pts || !info.seal) { walker.trail = null; return; }
+      var lost = !ctx.heroPts || !info || !info.pts || !info.seal;
+      walker.el.classList.toggle('lost', lost);
+      if (lost) { walker.trail = null; return; }
       var b = info.seal.getBoundingClientRect();
       walker.trail = buildTrail(ctx.heroPts, info.pts, info.top, b.top + root.scrollY + b.height / 2, root.innerHeight);
     },
