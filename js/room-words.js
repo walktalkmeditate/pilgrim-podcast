@@ -20,6 +20,12 @@
       '<p class="words-now" style="--voice:' + voice(ctx, spk) + '">' +
       line.map(function (k) { return '<span class="w" data-k="' + k + '">' + esc(tl.words[k].w) + '</span>'; }).join(' ') + '</p>';
   }
+  // A summary longer than the room has lines for scrolls through as the guide reads it in the welcome.
+  function scrollIntro(box, ctx) {
+    var intro = box.querySelector('.words-intro'), spare = intro.scrollHeight - intro.clientHeight;
+    intro.classList.toggle('scrolls', spare > 1);
+    if (spare > 1) intro.scrollTop = spare * Math.min(1, ctx.t / Math.max(1, ctx.tl.offset));
+  }
   function render(ctx) {
     var box = doc.getElementById('room-words'), tl = ctx.tl, sp = ctx.sp, next;
     if (ctx.segment === 'guide-intro') next = 'intro';
@@ -33,6 +39,7 @@
       else if (next.indexOf('status:') === 0) box.innerHTML = '<p class="words-status">' + esc(next.slice(7)) + '</p>';
       else box.innerHTML = lineHtml(ctx, tl.lineOf[sp.idx]);
     }
+    if (next === 'intro') { scrollIntro(box, ctx); return; }
     if (next.indexOf('line:') !== 0) return;
     Array.prototype.forEach.call(box.querySelectorAll('.w'), function (span) {
       var k = +span.dataset.k, cls = 'w' + (k < sp.idx || (k === sp.idx && !sp.speaking) ? ' past' : k === sp.idx ? ' now' : '');
