@@ -8,11 +8,18 @@
 
   function createPlayer(audio, deps) {
     var track = deps.track, storage = deps.storage, listeners = [];
-    var ep = null, started = false, marks = {}, lastSaved = 0, pendingSeek = null, rateIndex = 0;
+    var ep = null, started = false, failed = false, marks = {}, lastSaved = 0, pendingSeek = null, rateIndex = 0;
 
     function props() { return { number: ep.number, title: ep.title, guide: ep.guide }; }
     function emit(type) { listeners.forEach(function (fn) { fn({ type: type }); }); }
     function time() { return audio.currentTime || 0; }
+    // A media error and the rejected play() of the same attempt are one failure.
+    function fail() {
+      if (failed) return;
+      failed = true;
+      track('episode_play_failed', props());
+      emit('error');
+    }
     function save() {
       if (!ep || time() < 1) return;
       resume.saveResume(ep.number, time(), storage);
@@ -39,7 +46,7 @@
     });
     audio.addEventListener('pause', function () {
       if (!ep || audio.ended) return;
-      track('episode_pause', props());
+      if (started) track('episode_pause', props());
       save();
       emit('pause');
     });
@@ -49,11 +56,7 @@
       resume.clearResume(ep.number, storage);
       emit('ended');
     });
-    audio.addEventListener('error', function () {
-      if (!ep) return;
-      track('episode_play_failed', props());
-      emit('error');
-    });
+    audio.addEventListener('error', function () { if (ep) fail(); });
 
     var api = {
       on: function (fn) { listeners.push(fn); },
@@ -62,7 +65,7 @@
         if (ep && ep.number === episode.number && at == null) return;
         var saved = resume.readResume(episode.number, storage);
         var start = at != null ? at : saved && saved < episode.duration - NEAR_END ? saved : 0;
-        ep = episode; started = false; marks = {}; lastSaved = start;
+        ep = episode; started = false; failed = false; marks = {}; lastSaved = start;
         audio.src = episode.audioUrl || '';
         audio.playbackRate = RATES[rateIndex];
         pendingSeek = start > 0 ? start : null;
@@ -71,19 +74,23 @@
       },
       play: function () {
         if (!ep) return Promise.resolve(false);
+        var attempt = ep;
+        failed = false;
         return Promise.resolve().then(function () { return audio.play(); }).then(function () {
+          if (ep !== attempt) return false;
           track(started ? 'episode_resume' : 'episode_play', props());
           started = true;
           emit('play');
           return true;
-        }, function () {
-          track('episode_play_failed', props());
-          emit('error');
+        }, function (err) {
+          // A pause or a new walk interrupts a pending play() with an AbortError; that is not a failure.
+          if (ep === attempt && !(err && err.name === 'AbortError')) fail();
           return false;
         });
       },
       pause: function () { audio.pause(); },
       toggle: function () {
+        if (failed) return api.retry();
         if (audio.paused) return api.play();
         audio.pause();
         return Promise.resolve(false);
@@ -102,7 +109,7 @@
       rate: function () { return RATES[rateIndex]; },
       time: time,
       duration: function () { return ep ? ep.duration : 0; },
-      playing: function () { return !!ep && !audio.paused; },
+      playing: function () { return !!ep && !audio.paused && !failed; },
       retry: function () {
         if (!ep) return Promise.resolve(false);
         var t = time();

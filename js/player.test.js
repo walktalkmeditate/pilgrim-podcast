@@ -5,7 +5,7 @@ const { createPlayer, RATES } = require('./player.js');
 class FakeAudio extends EventTarget {
   constructor() { super(); this.src = ''; this.currentTime = 0; this.paused = true; this.ended = false; this.playbackRate = 1; this.rejectPlay = false; }
   play() {
-    if (this.rejectPlay) return Promise.reject(new Error('blocked'));
+    if (this.rejectPlay) return Promise.reject(this.rejectPlay instanceof Error ? this.rejectPlay : new Error('blocked'));
     this.paused = false; this.ended = false; this.dispatchEvent(new Event('play'));
     return Promise.resolve();
   }
@@ -125,4 +125,54 @@ test('an audio error is tracked and reported', () => {
   s.audio.dispatchEvent(new Event('error'));
   assert.equal(s.events[0][0], 'episode_play_failed');
   assert.ok(s.seen.includes('error'));
+});
+
+function abortError() { return Object.assign(new Error('The play() request was interrupted'), { name: 'AbortError' }); }
+
+test('pausing before the audio has loaded is not a failure', async () => {
+  const s = setup();
+  s.player.load(ep);
+  s.audio.rejectPlay = abortError();
+  assert.equal(await s.player.play(), false);
+  assert.deepEqual(s.events.map(e => e[0]), []);
+  assert.ok(!s.seen.includes('error'));
+});
+
+test('a late rejection for the previous walk is not blamed on the next one', async () => {
+  const s = setup();
+  let reject;
+  s.audio.play = () => new Promise((res, rej) => { reject = rej; });
+  s.player.load(ep);
+  const attempt = s.player.play();
+  await Promise.resolve();
+  s.player.load({ number: 13, title: 'The Final Exam', guide: 'drift', duration: 2449, audioUrl: 'https://cdn.example/ep13.m4a' });
+  reject(new Error('NotSupportedError'));
+  assert.equal(await attempt, false);
+  assert.deepEqual(s.events.map(e => e[0]), []);
+  assert.ok(!s.seen.includes('error'));
+});
+
+test('a walk that cannot load is tracked once per attempt', async () => {
+  const s = setup();
+  s.player.load(ep);
+  s.audio.rejectPlay = Object.assign(new Error('no supported sources'), { name: 'NotSupportedError' });
+  const attempt = s.player.play();
+  s.audio.dispatchEvent(new Event('error'));
+  await attempt;
+  assert.deepEqual(s.events.map(e => e[0]), ['episode_play_failed']);
+});
+
+test('after a failure the walk does not claim to be playing, and play retries', async () => {
+  const s = setup();
+  s.player.load(ep);
+  s.audio.rejectPlay = Object.assign(new Error('no supported sources'), { name: 'NotSupportedError' });
+  s.audio.paused = false;
+  await s.player.play();
+  assert.equal(s.player.playing(), false);
+  s.audio.rejectPlay = false;
+  s.audio.src = '';
+  await s.player.toggle();
+  assert.equal(s.audio.src, ep.audioUrl);
+  assert.ok(!s.events.some(e => e[0] === 'episode_pause'));
+  assert.equal(s.events[s.events.length - 1][0], 'episode_play');
 });
