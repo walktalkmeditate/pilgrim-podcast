@@ -82,11 +82,11 @@
       (ctx.resumeAt ? '<div class="waiting" aria-hidden="true"><div class="lantern-glow"></div>' + ink.pilgrimSvg() + '</div>' : '') +
       '<div class="station-body">' +
       '<div class="st-head">' + ink.moonGlyphSvg(phase) + '<span class="st-ep">Episode ' + ep.number + '</span><span class="st-phase">' + captions.shortDate(ep.date) + ' · ' + astro.phaseName(phase) + '</span>' + (ctx.newest ? '<span class="badge">newest</span>' : '') + '</div>' +
-      '<h3 class="st-title">' + esc(ep.title) + '</h3>' +
+      '<h2 class="st-title">' + esc(ep.title) + '</h2>' +
       (ep.summary ? '<p class="st-summary">' + esc(ep.summary) + '</p>' : '') +
       '<p class="st-meta">' + metaLine(ep, ctx.theme) + '</p>' +
-      '<div class="st-actions"><button type="button" class="act listen-act" data-listen="' + ep.number + '"><span class="mini-ring">' + PLAY_ICON + '</span>listen</button>' +
-      whisperHtml(ep, ctx) + walkLinkHtml(ep, ctx) + '<button type="button" class="act-link copy-link" data-copy="' + ep.number + '">copy link</button></div>' +
+      '<div class="st-actions"><button type="button" class="act listen-act" data-listen="' + ep.number + '" aria-label="Listen to episode ' + ep.number + ', ' + esc(ep.title) + '"><span class="mini-ring">' + PLAY_ICON + '</span>listen</button>' +
+      whisperHtml(ep, ctx) + walkLinkHtml(ep, ctx) + '<button type="button" class="act-link copy-link" data-copy="' + ep.number + '" aria-label="Copy link to episode ' + ep.number + ', ' + esc(ep.title) + '">copy link</button></div>' +
       resumeHtml(ep, ctx.resumeAt) + '</div></section>';
   }
 
@@ -98,7 +98,7 @@
   function frontierHtml(nextNumber, season) {
     return '<section class="station frontier" data-frontier="' + nextNumber + '"><div class="mist" aria-hidden="true"></div>' + ink.particlesHtml(season, 'pfrontier') +
       '<div class="station-seal" aria-hidden="true">' + frontierSealSvg(nextNumber) + '</div>' +
-      '<div class="station-body"><p class="kicker">The next walk</p><h3 class="st-title">Not yet walked</h3>' +
+      '<div class="station-body"><p class="kicker">The next walk</p><h2 class="st-title">Not yet walked</h2>' +
       '<p class="st-summary">The path keeps going. Walk with Pilgrim, share the walk, and the next voice on it could be yours.</p>' +
       '<div class="st-actions"><a class="act-link" href="' + APP_STORE_URL + '" target="_blank" rel="noopener">Pilgrim on the App Store ↗</a></div></div></section>';
   }
@@ -227,11 +227,18 @@
       resolve(ok);
     });
   }
+  function announce(text) {
+    var region = root.document.getElementById('announcer');
+    if (!region) return;
+    region.textContent = '';
+    setTimeout(function () { region.textContent = text; }, 50);
+  }
   function copyLink(btn, ep, track) {
     if (btn.classList.contains('copied')) return;
     copyText(slug.shareLink(ep)).then(function (ok) {
       if (!ok) return;
       track('share_copied', { number: ep.number, title: ep.title });
+      announce('Link to episode ' + ep.number + ' copied');
       btn.classList.add('copied');
       btn.textContent = 'link copied';
       setTimeout(function () { btn.classList.remove('copied'); btn.textContent = 'copy link'; }, 1400);

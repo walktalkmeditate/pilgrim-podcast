@@ -13,7 +13,7 @@ test('a station carries its anchor, seal, moon, meta and actions', () => {
   [
     'id="ep-14-warmth-of-analog"', 'data-episode="14"', 'class="seal-svg"', 'class="moon-glyph"', 'Nov 28, 2026 · waning gibbous',
     '<span class="badge">newest</span>', '52 min', '3 recordings', 'Northwest Austin, Texas', 'clear, 72°F', 'data-listen="14"',
-    'data-whisper="14"', 'a whisper of play', 'the walk ↗', 'data-copy="14"', '<h3 class="st-title">Warmth Of Analog</h3>'
+    'data-whisper="14"', 'a whisper of play', 'the walk ↗', 'data-copy="14"', '<h2 class="st-title">Warmth Of Analog</h2>'
   ].forEach(part => assert.ok(html.includes(part), part));
 });
 
