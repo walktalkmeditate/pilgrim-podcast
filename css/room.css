@@ -53,3 +53,19 @@ body.in-room { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .room, .room.open, .room-center, .room-words, .room-transport { transition: none; }
 }
+.words-prev { font-size: 19px; color: var(--ink-muted); margin: 0 0 6px; min-height: 1.5em; }
+.speaker { font-family: var(--ui); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; margin: 0 0 6px; min-height: 1.4em; transition: color .4s; }
+.words-now { font-size: clamp(24px, 2.5vw, 33px); line-height: 1.35; margin: 0; text-shadow: 0 0 24px var(--paper), 0 0 6px var(--paper); }
+.w { transition: color .25s ease, text-shadow .35s ease; color: rgba(var(--ink-rgb), .26); }
+.w.past { color: rgba(var(--ink-rgb), .88); }
+.w.now { color: var(--voice); text-shadow: 0 0 18px var(--voice), 0 0 2px var(--voice); }
+.words-intro { font-style: italic; font-size: clamp(20px, 2vw, 25px); color: rgba(var(--ink-rgb), .78); margin: 0 auto; max-width: 36em; }
+.words-status { font-style: italic; font-size: clamp(20px, 2vw, 24px); color: var(--ink-muted); margin: 18px 0 0; }
+@media (max-width: 760px) {
+  .words-now { font-size: 23px; }
+  .words-prev { font-size: 16px; }
+  .words-intro { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w, .speaker { transition: none; }
+}

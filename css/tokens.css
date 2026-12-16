@@ -10,7 +10,7 @@
   --lantern-rgb: 222, 146, 58;
   --snow-rgb: 130, 142, 162; --petal-rgb: 214, 140, 160; --firefly-rgb: 196, 160, 80;
   --moon-lit: #FFFCF4; --moon-shade: rgba(44, 36, 30, 0.10);
-  --voice-a: #A86B1F; --voice-b: #2F6390; --voice-solo: #8A5A2B;
+  --voice-a: #96601C; --voice-b: #2F6390; --voice-solo: #8A5A2B;
   --grain-opacity: 0.32;
   --ink-muted: rgba(var(--ink-rgb), .66); --ink-faded: rgba(var(--ink-rgb), .5); --vermilion-text: #B5442E;
   --whisper-presence: #1C3A4A; --whisper-lightness: #C2A68C; --whisper-wonder: #A8B7BF; --whisper-gratitude: #C7A14F;

@@ -54,7 +54,8 @@ function colorOf(selector) {
 
 const SMALL_TEXT = ['.moon-cap', '.resting', '.st-meta', '.st-summary', '.st-phase', '.act', '.act-link', '.walk-returned', '.gap p', '.road-end p', '.koan-text',
   '.footer-links a', '.footer-craft', '.kicker', '.badge', '.copy-link.copied', '.newest-meta', '.hero-cue', '.walk-star .tip em',
-  '.room-meta', '.room-close', '.room-transport button', '.room-time', '.room-time .status', '.room-error', '.room-error button'];
+  '.room-meta', '.room-close', '.room-transport button', '.room-time', '.room-time .status', '.room-error', '.room-error button',
+  '.words-prev', '.words-intro', '.words-status', '.w.past'];
 
 for (const theme of ['light', 'dark', 'star']) {
   const vars = tokensFor(theme), paper = hex(vars['--paper']);
@@ -82,6 +83,16 @@ test('every guide name in the meta line reaches 4.5:1 in every theme', () => {
       const color = guide === 'breeze' ? hex('#7FA6BA') : hex(Seal.guideColor(guide));
       const n = ratio(color, hex(tokensFor(theme)['--paper']));
       assert.ok(n >= 4.5, `${guide} is ${n.toFixed(2)}:1 on ${theme}`);
+    }
+  }
+});
+
+test('the voice colors read at 4.5:1 in every theme', () => {
+  for (const theme of ['light', 'dark', 'star']) {
+    const vars = tokensFor(theme), paper = hex(vars['--paper']);
+    for (const token of ['--voice-a', '--voice-b'].concat(theme === 'light' ? ['--voice-solo'] : [])) {
+      const r = ratio(hex(vars[token]), paper);
+      assert.ok(r >= 4.5, `${token} is ${r.toFixed(2)}:1 on ${theme}`);
     }
   }
 });
