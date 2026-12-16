@@ -4,8 +4,14 @@ Real voices from the path. Each episode is one walk, recorded by a pilgrim and n
 
 **[podcast.pilgrimapp.org](https://podcast.pilgrimapp.org)**
 
-A walking podcast presented as a vertical journey. Each episode is a goshuin-style seal on a winding path. Scroll to explore, click to listen.
+The site is the Night Road: an ink-wash night scene under tonight's real moon, then every episode as a station on a brush-stroke path, newest first. Listening opens the Listening Room, where the walk itself is the player: the walk date's sky, a two-voice read-along synced to the words, a seal that breathes with the voice, the whisper's gift at the end and a way to keep walking to the next walk. It is drawn with plain HTML, CSS and JavaScript, with no framework and no npm dependencies. Episodes come from `episodes/episodes.json` and their transcripts from `episodes/transcripts/`, both written by the publishing pipeline; `episodes/voices.json` holds the lines that drift across the hero.
 
-Built with vanilla HTML, CSS, and JavaScript. No frameworks, no build step. Episodes are defined in `episodes/episodes.json` and rendered as an interactive journey map with seasonal themes, scroll-reactive ambient sound, and a real-time moon phase.
+- Tests: `node --test`
+- Preview: `python3 -m http.server 8000`, then open http://localhost:8000/
+- Screenshots: `scripts/shoot.sh NAME [PAGE] [WIDTH] [HEIGHT] [THEME]` writes `.shots/NAME.png`
+- Real-time checks: `node scripts/probe.mjs URL PROBE.js [width] [height] [--theme=] [--date=] [--reduced-motion] [--scheme=] [--block=] [--episodes=] [--init=] [--tabs=] [--settle=] [--shot=] [--problems]` runs `PROBE.js` (an async function body) in the page and prints its result
+- Listening Room checks: with the preview running, `node scripts/check-room.mjs` runs the room's browser checks in `scripts/room-checks/` (a few minutes; pass a name filter as the second argument to run fewer)
+
+Design: `docs/superpowers/specs/2026-12-16-night-road-redesign-design.md`.
 
 Part of [Pilgrim](https://pilgrimapp.org) — mindful walking.

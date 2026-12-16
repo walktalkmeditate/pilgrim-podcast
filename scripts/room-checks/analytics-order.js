@@ -1,0 +1,20 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const band = document.getElementById('room-walk');
+const seekTo = seconds => {
+  const b = band.getBoundingClientRect(), x = b.left + b.width * .06 + seconds / 3120 * b.width * .88, y = b.top + b.height * .6;
+  band.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, pointerId: 1, bubbles: true }));
+  band.dispatchEvent(new PointerEvent('pointerup', { clientX: x, clientY: y, pointerId: 1, bubbles: true }));
+};
+document.getElementById('room-state').click();
+await wait(4000);
+document.getElementById('room-state').click();
+await wait(600);
+document.getElementById('room-state').click();
+await wait(600);
+seekTo(3116);
+await wait(6000);
+const events = window.__events.map(([name, props]) => name + (props.percent ? ' ' + props.percent : ''));
+const episodes = window.__events.filter(([name]) => name.startsWith('episode_'));
+const expected = ['episode_play', 'episode_progress 25', 'episode_pause', 'episode_resume', 'episode_progress 50', 'episode_progress 75', 'episode_ended'];
+const order = events.filter(e => e.startsWith('episode_'));
+return { ok: JSON.stringify(order) === JSON.stringify(expected) && episodes.every(([, p]) => p.number === 14 && p.guide === 'drift') && events.filter(e => e === 'transcript_open').length === 1 && events.length === expected.length + 1, events };

@@ -1,0 +1,11 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const tap = el => { const b = el.getBoundingClientRect(), o = { clientX: b.left + b.width / 2, clientY: b.top + b.height / 2, pointerId: 1, bubbles: true }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o)); };
+await wait(300);
+const startedPaused = !Pilgrim.room.current.isPlaying();
+tap(document.getElementById('room-speed'));
+await wait(800);
+const afterButton = Pilgrim.room.current.isPlaying();
+tap(document.getElementById('room-sky'));
+await wait(1500);
+const afterSky = Pilgrim.room.current.isPlaying();
+return { ok: startedPaused && !afterButton && afterSky, startedPaused, afterButton, afterSky };

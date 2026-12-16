@@ -1,0 +1,11 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+document.getElementById('room-state').click();
+await wait(7000);
+document.getElementById('whisper-leaf').click();
+await wait(16500);
+document.querySelector('[data-keep="go"]').click();
+await wait(1000);
+document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+await wait(4500);
+const open = Pilgrim.room.current.isOpen(), playing = Pilgrim.room.current.isPlaying();
+return { ok: !open && location.hash === '' && !playing, open, hash: location.hash, playing };

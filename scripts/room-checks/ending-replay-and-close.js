@@ -1,0 +1,11 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const room = document.getElementById('room');
+document.getElementById('room-state').click();
+await wait(4500);
+const c = document.getElementById('room-close').getBoundingClientRect();
+const hit = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
+const during = { endingOn: room.classList.contains('ending-on'), closeReachable: !!(hit && hit.closest('#room-close')), transport: getComputedStyle(document.querySelector('.room-transport')).visibility };
+document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+await wait(1500);
+const after = { endingOn: room.classList.contains('ending-on'), playing: Pilgrim.room.current.isPlaying() };
+return { ok: during.endingOn && during.closeReachable && during.transport === 'hidden' && !after.endingOn && after.playing, during, after };

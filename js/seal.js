@@ -68,12 +68,12 @@
     return Math.max(min, Math.min(max, val));
   }
 
-  function generate(ep, size) {
+  function generate(ep, size, colorOverride) {
     size = size || 120;
     var cx = size / 2;
     var cy = size / 2;
     var outerR = size * 0.44;
-    var color = GUIDE_COLORS[ep.guide] || '#B8AFA2';
+    var color = colorOverride || GUIDE_COLORS[ep.guide] || '#B8AFA2';
     var hashKey = ep.number + ':' + ep.title + ':' + ep.date + ':' + ep.guide;
     var bytes = hashBytes(hashKey);
     var rotation = (bytes[0] / 255) * 360;
@@ -256,4 +256,4 @@
     bellUrl: bellUrl
   };
 
-})(window);
+})(typeof window !== 'undefined' ? window : module.exports);
