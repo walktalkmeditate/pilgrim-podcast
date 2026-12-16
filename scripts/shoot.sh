@@ -33,7 +33,7 @@ cat > .shots/frame.html <<'HTML'
 </body>
 </html>
 HTML
-"$CHROME" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$PROFILE" \
+"$CHROME" --headless=new --disable-gpu --hide-scrollbars --host-resolver-rules="MAP analytics.walktalkmeditate.org ~NOTFOUND" --user-data-dir="$PROFILE" \
   --window-size="$WIN_W,$H" --virtual-time-budget="${BUDGET:-7000}" \
   --screenshot="$PWD/.shots/$NAME.png" "$BASE/.shots/frame.html?w=$W&h=$H&theme=$THEME&src=$SRC" >/dev/null 2>&1
 echo ".shots/$NAME.png"
