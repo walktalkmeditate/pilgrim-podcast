@@ -1,0 +1,120 @@
+(function (root) {
+  'use strict';
+  var isNode = typeof module !== 'undefined' && module.exports;
+  var resume = isNode ? require('./resume.js') : root.Pilgrim.resume;
+  var RATES = [1, 1.25, 1.5, 0.75];
+  var SAVE_EVERY = 5;
+  var NEAR_END = 5;
+
+  function createPlayer(audio, deps) {
+    var track = deps.track, storage = deps.storage, listeners = [];
+    var ep = null, started = false, marks = {}, lastSaved = 0, pendingSeek = null, rateIndex = 0;
+
+    function props() { return { number: ep.number, title: ep.title, guide: ep.guide }; }
+    function emit(type) { listeners.forEach(function (fn) { fn({ type: type }); }); }
+    function time() { return audio.currentTime || 0; }
+    function save() {
+      if (!ep || time() < 1) return;
+      resume.saveResume(ep.number, time(), storage);
+      lastSaved = time();
+    }
+
+    audio.addEventListener('loadedmetadata', function () {
+      if (pendingSeek == null) return;
+      audio.currentTime = pendingSeek;
+      pendingSeek = null;
+    });
+    audio.addEventListener('timeupdate', function () {
+      if (!ep) return;
+      var t = time(), pct = t / ep.duration * 100;
+      [25, 50, 75].forEach(function (m) {
+        if (marks[m] || pct < m) return;
+        marks[m] = true;
+        var p = props();
+        p.percent = m;
+        track('episode_progress', p);
+      });
+      if (!audio.paused && Math.abs(t - lastSaved) >= SAVE_EVERY) save();
+      emit('time');
+    });
+    audio.addEventListener('pause', function () {
+      if (!ep || audio.ended) return;
+      track('episode_pause', props());
+      save();
+      emit('pause');
+    });
+    audio.addEventListener('ended', function () {
+      if (!ep) return;
+      track('episode_ended', props());
+      resume.clearResume(ep.number, storage);
+      emit('ended');
+    });
+    audio.addEventListener('error', function () {
+      if (!ep) return;
+      track('episode_play_failed', props());
+      emit('error');
+    });
+
+    var api = {
+      on: function (fn) { listeners.push(fn); },
+      episode: function () { return ep; },
+      load: function (episode, at) {
+        if (ep && ep.number === episode.number && at == null) return;
+        var saved = resume.readResume(episode.number, storage);
+        var start = at != null ? at : saved && saved < episode.duration - NEAR_END ? saved : 0;
+        ep = episode; started = false; marks = {}; lastSaved = start;
+        audio.src = episode.audioUrl || '';
+        audio.playbackRate = RATES[rateIndex];
+        pendingSeek = start > 0 ? start : null;
+        audio.currentTime = start;
+        emit('load');
+      },
+      play: function () {
+        if (!ep) return Promise.resolve(false);
+        return Promise.resolve().then(function () { return audio.play(); }).then(function () {
+          track(started ? 'episode_resume' : 'episode_play', props());
+          started = true;
+          emit('play');
+          return true;
+        }, function () {
+          track('episode_play_failed', props());
+          emit('error');
+          return false;
+        });
+      },
+      pause: function () { audio.pause(); },
+      toggle: function () {
+        if (audio.paused) return api.play();
+        audio.pause();
+        return Promise.resolve(false);
+      },
+      seek: function (t) {
+        if (!ep) return;
+        audio.currentTime = Math.max(0, Math.min(ep.duration - 0.5, t));
+        emit('time');
+      },
+      skip: function (delta) { api.seek(time() + delta); },
+      cycleRate: function () {
+        rateIndex = (rateIndex + 1) % RATES.length;
+        audio.playbackRate = RATES[rateIndex];
+        return RATES[rateIndex];
+      },
+      rate: function () { return RATES[rateIndex]; },
+      time: time,
+      duration: function () { return ep ? ep.duration : 0; },
+      playing: function () { return !!ep && !audio.paused; },
+      retry: function () {
+        if (!ep) return Promise.resolve(false);
+        var t = time();
+        audio.src = ep.audioUrl || '';
+        pendingSeek = t > 0 ? t : null;
+        return api.play();
+      }
+    };
+    return api;
+  }
+
+  var api = { RATES: RATES, createPlayer: createPlayer };
+  if (isNode) module.exports = api;
+  else (root.Pilgrim = root.Pilgrim || {}).player = api;
+})(this);
