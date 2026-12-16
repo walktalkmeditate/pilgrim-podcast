@@ -10,6 +10,7 @@ The site is the Night Road: an ink-wash night scene under tonight's real moon, t
 - Preview: `python3 -m http.server 8000`, then open http://localhost:8000/
 - Screenshots: `scripts/shoot.sh NAME [PAGE] [WIDTH] [HEIGHT] [THEME]` writes `.shots/NAME.png`
 - Real-time checks: `node scripts/probe.mjs URL PROBE.js [width] [height] [--theme=] [--date=] [--reduced-motion] [--scheme=] [--block=] [--episodes=] [--init=] [--tabs=] [--settle=] [--shot=] [--problems]` runs `PROBE.js` (an async function body) in the page and prints its result
+- Listening Room checks: with the preview running, `node scripts/check-room.mjs` runs the room's browser checks in `scripts/room-checks/` (a few minutes; pass a name filter as the second argument to run fewer)
 
 Design: `docs/superpowers/specs/2026-12-16-night-road-redesign-design.md`.
 

@@ -1,0 +1,13 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+document.querySelector('.listen-act[data-listen="12"]').click();
+await wait(2000);
+document.getElementById('room-close').click();
+await wait(1200);
+document.getElementById('dock-toggle').click();
+await wait(500);
+const d = document.getElementById('dock-open'); d.focus(); d.click();
+await wait(1200);
+document.getElementById('room-close').click();
+await wait(1200);
+const a = document.activeElement;
+return { ok: !!a.closest('#road'), focused: a.tagName + '.' + a.className };

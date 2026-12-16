@@ -1,0 +1,13 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+document.querySelector('.listen-act[data-listen="12"]').click();
+await wait(2000);
+document.getElementById('room-close').click();
+await wait(1200);
+const btn = document.querySelector('[data-whisper="4"]');
+btn.click();
+await wait(1000);
+const pausedByWhisper = !Pilgrim.room.current.isPlaying();
+document.getElementById('dock-toggle').click();
+await wait(1000);
+const walkPlaying = Pilgrim.room.current.isPlaying(), whisperPlaying = btn.classList.contains('playing');
+return { ok: pausedByWhisper && walkPlaying && !whisperPlaying, pausedByWhisper, walkPlaying, whisperPlaying };

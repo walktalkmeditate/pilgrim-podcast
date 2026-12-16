@@ -1,0 +1,11 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+document.getElementById('room-state').click();
+await wait(7000);
+document.getElementById('whisper-leaf').click();
+await wait(2500);
+const whisper = () => window.__all.find(a => /whisper-/.test(a.src));
+const before = !!whisper() && !whisper().paused;
+document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+await wait(1500);
+const after = !whisper().paused;
+return { ok: before && !after, playingBeforeClose: before, playingAfterClose: after };
