@@ -209,7 +209,7 @@
         track('whisper_played', { number: ep.number, title: ep.title, category: category });
       }).catch(function () { btn.classList.remove('playing'); release(); });
     }
-    return { toggle: toggle };
+    return { toggle: toggle, stop: stop };
   })();
 
   function copyWithSelection(text) {
@@ -259,7 +259,7 @@
     rootEl.querySelectorAll('.station-seal[data-seal]').forEach(function (seal) {
       var ep = eps[seal.dataset.seal];
       seal.addEventListener('mouseenter', function () {
-        if (!interacted) return;
+        if (!interacted || (P.room && P.room.current && P.room.current.isPlaying())) return;
         stop();
         startTimer = setTimeout(function () {
           var a = new root.Audio(ep.audioUrl);
@@ -335,6 +335,7 @@
     hoverPreview(rootEl, eps);
     returnedCeremony(rootEl);
     recolorOnTheme(rootEl, eps);
+    root.document.addEventListener('pilgrim:room', function (e) { if (e.detail.open) whisperPlayer.stop(); });
   }
   function mount(opts) {
     var rootEl = opts.root, inner = rootEl.querySelector('#road-inner'), episodes = opts.episodes;

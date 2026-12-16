@@ -194,6 +194,7 @@
       else if (e.key === 'ArrowRight') { e.preventDefault(); player.skip(30); P.loop.wake(.5); }
     });
     doc.addEventListener('pilgrim:listen', function (e) { open(e.detail.number, e.detail.at); });
+    doc.addEventListener('pilgrim:whisper', function () { player.pause(); });
     doc.addEventListener('pilgrim:theme', function () {
       if (ctx.ep) $('room-seal').innerHTML = sealHtml(ctx.ep);
       each('theme');
