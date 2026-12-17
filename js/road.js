@@ -322,7 +322,7 @@
       newestSeal: function () { return rootEl.querySelector('.station[data-episode] .station-seal'); }
     };
   }
-  var api = { SEASON_KANJI: SEASON_KANJI, APP_STORE_URL: APP_STORE_URL, isWalkExpired: isWalkExpired, metaLine: metaLine, seasonMarks: seasonMarks, stationHtml: stationHtml,
+  var api = { SEASON_KANJI: SEASON_KANJI, APP_STORE_URL: APP_STORE_URL, isWalkExpired: isWalkExpired, metaLine: metaLine, seasonMarks: seasonMarks, stationHtml: stationHtml, whisperHtml: whisperHtml,
     frontierHtml: frontierHtml, gapHtml: gapHtml, reflectionsOf: reflectionsOf, roadEndHtml: roadEndHtml, roadHtml: roadHtml, usableEpisodes: usableEpisodes, mount: mount };
   if (isNode) module.exports = api;
   else (root.Pilgrim = root.Pilgrim || {}).road = api;

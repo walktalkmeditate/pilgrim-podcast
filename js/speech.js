@@ -74,7 +74,7 @@
     return tl && tl.duet ? 'on the path with two pilgrims' : 'on the path';
   }
 
-  var api = { LAG: LAG, timeline: timeline, buildLines: buildLines, speechAt: speechAt, segmentAt: segmentAt, speechTarget: speechTarget,
+  var api = { LAG: LAG, timeline: timeline, buildLines: buildLines, speakerLetter: speakerLetter, speechAt: speechAt, segmentAt: segmentAt, speechTarget: speechTarget,
     uAt: uAt, timeAtU: timeAtU, bandSegments: bandSegments, recordingAt: recordingAt, statusText: statusText };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else (root.Pilgrim = root.Pilgrim || {}).speech = api;
