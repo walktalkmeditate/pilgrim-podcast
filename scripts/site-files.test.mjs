@@ -41,3 +41,9 @@ test('every page head links the icons and the manifest', () => {
     assert.ok(head.includes('href="' + href + '"'), href);
   }
 });
+
+test('the footer links Pilgrim on both app stores, with the click events the landing uses', () => {
+  const footer = readFileSync(join(root, 'templates/partials/footer.html'), 'utf8');
+  assert.ok(footer.includes('href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="podcast-footer"'));
+  assert.ok(footer.includes('href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="podcast-footer"'));
+});

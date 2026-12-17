@@ -94,3 +94,7 @@ test('an episode body has one h1, the summary and the transcript under "In their
 test('the meta line can wrap between its parts on a narrow screen', () => {
   assert.ok(headerHtml(ep14).includes('</span> <span class="dot">·</span> <span class="seg">'));
 });
+
+test('the walk link on an episode page goes through plgr.im', () => {
+  assert.ok(headerHtml(ep14, { now: new Date(2026, 11, 16) }).includes('<a class="act-link walk-link" href="https://plgr.im/ep14"'));
+});

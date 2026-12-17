@@ -2,7 +2,7 @@
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports;
   var resume = isNode ? require('./resume.js') : root.Pilgrim.resume;
-  var RATES = [1, 1.25, 1.5, 0.75];
+  var RATES = [1, 1.25, 1.5, 1.75, 2];
   var SAVE_EVERY = 5;
   var NEAR_END = 5;
 

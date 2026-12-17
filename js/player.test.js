@@ -115,8 +115,8 @@ test('seek clamps inside the walk and speed cycles', () => {
   assert.equal(s.audio.currentTime, 3119.5);
   s.player.skip(-15);
   assert.equal(s.audio.currentTime, 3104.5);
-  assert.deepEqual([s.player.cycleRate(), s.player.cycleRate(), s.player.cycleRate(), s.player.cycleRate()], [1.25, 1.5, 0.75, 1]);
-  assert.deepEqual(RATES, [1, 1.25, 1.5, 0.75]);
+  assert.deepEqual([s.player.cycleRate(), s.player.cycleRate(), s.player.cycleRate(), s.player.cycleRate(), s.player.cycleRate()], [1.25, 1.5, 1.75, 2, 1]);
+  assert.deepEqual(RATES, [1, 1.25, 1.5, 1.75, 2]);
 });
 
 test('an audio error is tracked and reported', () => {

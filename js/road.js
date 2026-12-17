@@ -12,6 +12,7 @@
 
   var SEASON_KANJI = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
   var APP_STORE_URL = 'https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056';
+  var GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim';
   var PLAY_ICON = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z"/></svg>';
   var DOT = '<span class="dot">·</span>';
 
@@ -56,7 +57,7 @@
 
   function walkLinkHtml(ep, ctx) {
     if (!/^https?:\/\//i.test(ep.walkPage || '')) return '';
-    var link = '<a class="act-link walk-link" href="' + esc(ep.walkPage) + '" target="_blank" rel="noopener">the walk ↗</a>';
+    var link = '<a class="act-link walk-link" href="' + slug.walkLink(ep) + '" target="_blank" rel="noopener">the walk ↗</a>';
     var returned = '<span class="walk-returned">This walk has returned to the trail.</span>';
     if (!isWalkExpired(ep, ctx.now)) return link;
     return ctx.returnedSeen ? returned : '<span class="walk-returned-swap" data-returned="' + ep.number + '">' + link + returned + '</span>';
@@ -100,7 +101,8 @@
       '<div class="station-seal" aria-hidden="true">' + frontierSealSvg(nextNumber) + '</div>' +
       '<div class="station-body"><p class="kicker">The next walk</p><h2 class="st-title">Not yet walked</h2>' +
       '<p class="st-summary">The path keeps going. Walk with Pilgrim, share the walk, and the next voice on it could be yours.</p>' +
-      '<div class="st-actions"><a class="act-link" href="' + APP_STORE_URL + '" target="_blank" rel="noopener">Pilgrim on the App Store ↗</a></div></div></section>';
+      '<div class="st-actions"><a class="act-link" href="' + APP_STORE_URL + '" data-umami-event="click-app-store" data-umami-event-placement="podcast-next-walk" target="_blank" rel="noopener">Pilgrim on the App Store ↗</a>' +
+      '<a class="act-link" href="' + GOOGLE_PLAY_URL + '" data-umami-event="click-google-play" data-umami-event-placement="podcast-next-walk" target="_blank" rel="noopener">Google Play ↗</a></div></div></section>';
   }
   function gapHtml(newer, older) { return '<div class="gap"><p>' + captions.capitalize(captions.gapCaption(newer.date, older.date)) + '</p></div>'; }
   function reflectionsOf(episodes) {
@@ -322,7 +324,7 @@
       newestSeal: function () { return rootEl.querySelector('.station[data-episode] .station-seal'); }
     };
   }
-  var api = { SEASON_KANJI: SEASON_KANJI, APP_STORE_URL: APP_STORE_URL, isWalkExpired: isWalkExpired, metaLine: metaLine, seasonMarks: seasonMarks, stationHtml: stationHtml, whisperHtml: whisperHtml,
+  var api = { SEASON_KANJI: SEASON_KANJI, APP_STORE_URL: APP_STORE_URL, GOOGLE_PLAY_URL: GOOGLE_PLAY_URL, isWalkExpired: isWalkExpired, metaLine: metaLine, seasonMarks: seasonMarks, stationHtml: stationHtml, whisperHtml: whisperHtml,
     frontierHtml: frontierHtml, gapHtml: gapHtml, reflectionsOf: reflectionsOf, roadEndHtml: roadEndHtml, roadHtml: roadHtml, usableEpisodes: usableEpisodes, mount: mount };
   if (isNode) module.exports = api;
   else (root.Pilgrim = root.Pilgrim || {}).road = api;
