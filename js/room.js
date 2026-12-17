@@ -10,7 +10,7 @@
   function loadTranscript(ep) {
     if (!ep.richTranscript) return Promise.resolve(null);
     if (!transcripts[ep.number]) {
-      var url = 'episodes/transcripts/ep' + ep.number + '.json';
+      var url = '/episodes/transcripts/ep' + ep.number + '.json';
       transcripts[ep.number] = root.fetch(url).then(function (res) {
         if (!res.ok) throw new Error(url + ' returned ' + res.status);
         return res.json();
@@ -101,8 +101,10 @@
         opener.focus({ preventScroll: true });
         if (doc.activeElement === opener) return;
       }
-      var seal = ctx.ep && doc.querySelector('.station[data-episode="' + ctx.ep.number + '"] .station-seal');
-      if (seal) { seal.scrollIntoView({ block: 'center' }); seal.focus({ preventScroll: true }); }
+      // Otherwise go back to where this walk lives on the page: its station on the road, or its own listen button.
+      var n = ctx.ep && ctx.ep.number;
+      var home = n && (doc.querySelector('.station[data-episode="' + n + '"] .station-seal') || doc.querySelector('[data-listen="' + n + '"]'));
+      if (home) { home.scrollIntoView({ block: 'center' }); home.focus({ preventScroll: true }); }
     }
     // One history entry per visit to the room: switching walks inside it replaces the entry,
     // so Back (or closing) always returns to the page rather than to an earlier walk.

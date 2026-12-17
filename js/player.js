@@ -64,7 +64,11 @@
       on: function (fn) { listeners.push(fn); },
       episode: function () { return ep; },
       load: function (episode, at) {
-        if (ep && ep.number === episode.number && at == null) return;
+        // The walk already here moves to its new time instead of reloading, so a hop is not a new play.
+        if (ep && ep.number === episode.number && !failed) {
+          if (at != null) api.seek(at >= 0 && at < ep.duration ? at : 0);
+          return;
+        }
         var saved = resume.readResume(episode.number, storage), start;
         if (at != null) start = at >= 0 && at < episode.duration ? at : 0;
         else start = saved && saved < episode.duration - NEAR_END ? saved : 0;
@@ -77,6 +81,7 @@
       },
       play: function () {
         if (!ep) return Promise.resolve(false);
+        if (started && !audio.paused && !failed) return Promise.resolve(true);
         var attempt = ep;
         failed = false;
         return Promise.resolve().then(function () { return audio.play(); }).then(function () {

@@ -5,7 +5,7 @@ const path = require('node:path');
 const road = require('./road.js');
 const episodes = require('../episodes/episodes.json');
 
-const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const page = fs.readFileSync(path.join(__dirname, '..', 'templates', 'index.html'), 'utf8');
 const ep14 = episodes.find(e => e.number === 14);
 const ctx = { theme: 'dark', now: new Date(2026, 11, 16), visited: false, returnedSeen: false, whisperReceived: false, resumeAt: null, newest: true, seasonMark: null };
 
@@ -19,7 +19,7 @@ test('the page has a polite live region for announcements', () => {
 
 test('station titles are second-level headings under the page title', () => {
   const html = road.stationHtml(ep14, ctx);
-  assert.ok(html.includes('<h2 class="st-title">Warmth Of Analog</h2>'));
+  assert.ok(html.includes('<h2 class="st-title"><a href="/ep/14-warmth-of-analog/">Warmth Of Analog</a></h2>'));
   assert.ok(road.frontierHtml(15, 'winter').includes('<h2 class="st-title">Not yet walked</h2>'));
 });
 

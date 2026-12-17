@@ -11,10 +11,16 @@ test('slugify matches the journey page for every published title', () => {
   assert.equal(slug.slugify("  Don't Stop!  "), 'don-t-stop');
 });
 
-test('anchors and share links use the slug', () => {
+test('anchors, page addresses and share links use the slug', () => {
   const ep = { number: 14, title: 'Warmth Of Analog' };
   assert.equal(slug.episodeAnchor(ep), 'ep-14-warmth-of-analog');
-  assert.equal(slug.shareLink(ep), 'https://p.plgr.im/#ep-14-warmth-of-analog');
+  assert.equal(slug.episodePath(ep), '/ep/14-warmth-of-analog/');
+  assert.equal(slug.episodeUrl(ep), 'https://podcast.pilgrimapp.org/ep/14-warmth-of-analog/');
+  assert.equal(slug.shareLink(ep), 'https://podcast.pilgrimapp.org/ep/14-warmth-of-analog/');
+});
+
+test('every page address carries the same slug as its station anchor', () => {
+  for (const ep of episodes) assert.equal(slug.episodePath(ep), '/ep/' + slug.episodeAnchor(ep).replace(/^ep-/, '') + '/', ep.title);
 });
 
 test('parseEpisodeHash accepts both anchor forms and rejects everything else', () => {

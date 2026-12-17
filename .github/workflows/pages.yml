@@ -1,0 +1,52 @@
+name: Deploy the site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the tests
+        run: node --test
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+      - name: Check for Chrome and ImageMagick
+        run: |
+          command -v google-chrome || { echo "error: Chrome is not on the runner" >&2; exit 1; }
+          command -v magick || command -v convert || { echo "error: ImageMagick is not on the runner" >&2; exit 1; }
+      - name: Build the site
+        run: node scripts/build.mjs
+      - name: Render the link cards
+        run: bash scripts/build-og.sh
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

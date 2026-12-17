@@ -53,3 +53,13 @@ test('activeShower finds showers, wraps the new year and prefers the first liste
 test('isoDay formats the local calendar day', () => {
   assert.equal(astro.isoDay(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
 });
+
+test('a walk date gives the same moon wherever the site is built or viewed', () => {
+  const saved = process.env.TZ, seen = new Set();
+  for (const tz of ['UTC', 'America/Chicago', 'America/Los_Angeles', 'Pacific/Auckland', 'Asia/Tokyo']) {
+    process.env.TZ = tz;
+    for (const date of ['2026-03-31', '2026-04-11', '2026-11-28']) seen.add(date + ' ' + astro.phaseName(astro.moonPhase(astro.parseDate(date))));
+  }
+  if (saved === undefined) delete process.env.TZ; else process.env.TZ = saved;
+  assert.equal(seen.size, 3, [...seen].join(', '));
+});

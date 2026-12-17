@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{{head}}
+{{> head-assets}}
+  <link rel="stylesheet" href="/css/episode.css">
+</head>
+<body class="episode-page" data-episode="{{number}}">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Change theme"></button>
+  <p class="visually-hidden" id="announcer" aria-live="polite"></p>
+  <nav class="ep-nav" aria-label="Site">
+    <a class="ep-home" href="/" aria-label="Pilgrim on the Path, every walk"><span class="hanko" aria-hidden="true">{{hanko}}</span><span class="lbl">Pilgrim on the Path</span></a>
+    <a class="ep-back" href="{{back}}">← back to the path</a>
+  </nav>
+{{body}}
+{{> footer}}
+{{> room}}
+  <script type="application/json" id="walks">{{walks}}</script>
+{{> scripts-base}}
+{{> scripts-room}}
+  <script src="/js/episode.js"></script>
+</body>
+</html>

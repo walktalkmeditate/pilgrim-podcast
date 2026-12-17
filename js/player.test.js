@@ -217,3 +217,13 @@ test('trying again before the audio is ready keeps the place it was going to', a
   s.audio.dispatchEvent(new Event('loadedmetadata'));
   assert.equal(s.audio.currentTime, 900);
 });
+
+test('a new time in the walk already playing seeks there without reloading or counting a new play', async () => {
+  const s = setup();
+  s.player.load(ep, 100);
+  await s.player.play();
+  s.audio.src = 'loaded';
+  s.player.load(ep, 500);
+  await s.player.play();
+  assert.deepEqual([s.audio.src, s.audio.currentTime, s.events.map(e => e[0])], ['loaded', 500, ['episode_play']]);
+});

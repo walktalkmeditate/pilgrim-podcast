@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>rendering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/scene.css">
+  <style>
+    html, body { margin: 0; background: #12161D; }
+    .og { position: relative; width: 1200px; height: 630px; overflow: hidden; color: var(--ink); font-family: var(--serif);
+      background: radial-gradient(ellipse 80% 70% at 78% 18%, #1B2230, #12161D 60%); }
+    .og > * { position: absolute; }
+    .og .layer { inset: 0; }
+    .og .layer svg, .og .range svg { position: absolute; left: 0; top: 0; }
+    .og .range { position: absolute; inset: 0; }
+    .og .ui { font-family: var(--ui); }
+    .og .og-title { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="og" id="og"></div>
+  <script src="/js/seal.js"></script>
+  <script src="/js/astro.js"></script>
+  <script src="/js/captions.js"></script>
+  <script src="/js/weather.js"></script>
+  <script src="/js/glyph.js"></script>
+  <script src="/js/ink.js"></script>
+  <script>
+  // One link card for scripts/build-og.sh: ?card=site, or ?card=ep&n=N, always in the night palette.
+  (function () {
+    'use strict';
+    var P = window.Pilgrim, ink = P.ink, astro = P.astro, captions = P.captions, weather = P.weather, Seal = window.PilgrimSeal;
+    var esc = ink.escapeHtml, W = 1200, H = 630;
+    var SITE_RIDGES = [
+      { id: 'far', base: .72, amp: .34, bumps: 3, lift: .55, alpha: .16, blur: 'soft-1', wash: 30, edge: .3, edgeW: 1.2, folds: 1, foldGap: .06 },
+      { id: 'mid', base: .84, amp: .24, bumps: 4, lift: .5, alpha: .26, blur: 'soft-2', wash: 24, edge: .55, edgeW: 1.4, folds: 1, foldGap: .05 },
+      { id: 'near', base: .96, amp: .15, bumps: 5, lift: .3, alpha: .4, wash: 20, edge: .8, edgeW: 1.6, foldGap: 0, trees: 22 }
+    ];
+    // Seeded room-N like the walk's Listening Room, so the card shows that walk's own ridges.
+    var EP_RIDGES = [
+      { id: 'far', base: .78, amp: .28, bumps: 3, lift: .5, alpha: .15, blur: 'soft-1', wash: 30, edge: .3, edgeW: 1.2, folds: 1, foldGap: .05 },
+      { id: 'mid', base: .88, amp: .2, bumps: 4, lift: .4, alpha: .24, blur: 'soft-2', wash: 24, edge: .55, edgeW: 1.4, folds: 1, foldGap: .045 },
+      { id: 'near', base: .98, amp: .12, bumps: 5, lift: .3, alpha: .38, wash: 20, edge: .8, edgeW: 1.6, foldGap: 0, trees: 20 }
+    ];
+
+    function stars(seed, n, yMax) {
+      var r = ink.seeded(seed), out = '<svg width="' + W + '" height="' + H + '">';
+      for (var i = 0; i < n; i++) {
+        var rad = .5 + r() * r() * 1.8, x = r() * W, y = r() * H * yMax, warm = r() < .12, opacity = .25 + r() * .55;
+        out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad.toFixed(2) + '" fill="' + (warm ? '#FFE8DC' : '#E8EAF4') + '" opacity="' + opacity.toFixed(2) + '"/>';
+      }
+      return out + '</svg>';
+    }
+    function moon(id, phase, size) { return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '">' + ink.moonSvg(id, phase) + '</svg>'; }
+    function sprinkle(season, seed, n) {
+      var r = ink.seeded(seed), leaf = ['#B8653F', '#C98A3E', '#9E5A3A', '#D1A05A'], out = '<svg width="' + W + '" height="' + H + '">';
+      for (var i = 0; i < n; i++) {
+        var x = r() * W, y = H * (.08 + r() * .8), rot = (r() * 360).toFixed(0), at = x.toFixed(1) + ' ' + y.toFixed(1);
+        if (season === 'autumn') out += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="5" ry="2.4" fill="' + leaf[i % 4] + '" opacity=".6" transform="rotate(' + rot + ' ' + at + ')"/>';
+        else if (season === 'spring') out += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="4.2" ry="2.3" fill="#E8B0BC" opacity=".62" transform="rotate(' + rot + ' ' + at + ')"/>';
+        else if (season === 'winter') out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (1.4 + r() * 2.2).toFixed(1) + '" fill="#F6F6FC" opacity="' + (.35 + r() * .4).toFixed(2) + '"/>';
+        else {
+          var fy = (H * (.5 + r() * .45)).toFixed(1);
+          out += '<circle cx="' + x.toFixed(1) + '" cy="' + fy + '" r="7" fill="#D6EC78" opacity=".14"/><circle cx="' + x.toFixed(1) + '" cy="' + fy + '" r="1.7" fill="#E4F4A0" opacity=".9"/>';
+        }
+      }
+      return out + '</svg>';
+    }
+    function hanko(size, seed) { return '<span class="hanko" style="width:' + size + 'px;height:' + size + 'px">' + ink.hankoSvg(seed) + '</span>'; }
+
+    function siteCard(episodes) {
+      var list = episodes.slice().sort(function (a, b) { return a.number - b.number; }), newest = list[list.length - 1], r = ink.seeded('og-constellation');
+      var pts = list.map(function (ep, i) {
+        var u = list.length > 1 ? i / (list.length - 1) : 1;
+        return { x: 735 + u * 225 + (r() - .5) * 30, y: 372 - Math.pow(u, 1.15) * 190 + (r() - .5) * 22, ep: ep };
+      });
+      var path = '<path d="M' + pts.map(function (p) { return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join('L') + '" fill="none" stroke="#E8EAF4" stroke-opacity=".22" stroke-width="1" stroke-dasharray="2 6"/>';
+      var dots = pts.map(function (p, i) {
+        var color = ink.guideColor(p.ep.guide, 'dark'), last = i === pts.length - 1, rad = last ? 5 : 3.2, at = 'cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '"';
+        return '<circle ' + at + ' r="' + rad * 4 + '" fill="' + color + '" opacity="' + (last ? .28 : .14) + '"/><circle ' + at + ' r="' + rad + '" fill="' + color + '"/>';
+      }).join('');
+      return '<div class="layer">' + stars('og-site', 170, .62) + '</div>' +
+        '<div style="left:935px;top:75px">' + moon('og-site', astro.moonPhase(astro.parseDate(newest.date)), 150) + '</div>' +
+        '<div class="layer"><svg width="' + W + '" height="' + H + '">' + path + dots + '</svg></div>' +
+        '<div class="layer">' + ink.rangesHtml('og-site', W, H, SITE_RIDGES).html + '</div>' +
+        '<div style="left:86px;top:84px">' + hanko(88, 'og-site') + '</div>' +
+        '<div style="left:84px;top:212px;font-size:82px;font-weight:300;line-height:1">Pilgrim on the Path</div>' +
+        '<div style="left:88px;top:314px;font-size:40px;font-style:italic;color:rgba(238,233,223,.74)">Real voices from the path.</div>' +
+        '<div class="ui" style="left:90px;top:392px;font-size:17px;letter-spacing:.2em;text-transform:uppercase;color:#B8976E">A podcast of walks · ' + captions.numberWord(list.length) + ' so far</div>';
+    }
+
+    function epCard(ep) {
+      var phase = astro.moonPhase(astro.parseDate(ep.date)), season = weather.walkSeason(ep), color = ink.guideColor(ep.guide, 'dark');
+      return '<div class="layer">' + stars('og-ep-' + ep.number, 120, .55) + '</div>' +
+        '<div class="ui" style="right:64px;top:56px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;letter-spacing:.1em;color:rgba(238,233,223,.5)">' +
+        moon('og-ep', phase, 128) + '<span>the moon that day · ' + astro.phaseName(phase) + '</span></div>' +
+        '<div class="layer">' + ink.rangesHtml('room-' + ep.number, W, H, EP_RIDGES).html + '</div>' +
+        '<div class="layer">' + sprinkle(season, 'og-season-' + ep.number, season === 'winter' ? 40 : 14) + '</div>' +
+        '<div style="left:86px;top:64px;display:flex;align-items:center;gap:18px">' + hanko(44, 'og-brand') + '<span style="font-size:27px">Pilgrim on the Path</span></div>' +
+        '<div style="left:70px;top:178px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(18,22,29,.97) 60%,rgba(18,22,29,0) 71%)"></div>' +
+        '<div style="left:84px;top:192px;width:272px;height:272px">' + Seal.generate(ep, 272, color) + '</div>' +
+        '<div class="ui" style="left:420px;top:214px;font-size:19px;letter-spacing:.18em;text-transform:uppercase;color:#B8976E">Episode ' + ep.number + ' · <span style="color:' + color + '">' + esc(captions.guideName(ep.guide)) + '</span></div>' +
+        '<div class="og-title" style="left:414px;top:252px;font-size:86px;font-style:italic;font-weight:300;line-height:1.02">' + esc(ep.title) + '</div>' +
+        '<div class="ui" style="left:420px;top:372px;font-size:21px;letter-spacing:.03em;color:rgba(238,233,223,.7)">' + esc([captions.placeLabel(ep.location || ''), captions.longDate(ep.date)].filter(Boolean).join(' · ')) + '</div>' +
+        '<div class="ui" style="left:420px;top:406px;font-size:21px;letter-spacing:.03em;color:rgba(238,233,223,.5)">' + esc([captions.runtime(ep.duration), weather.weatherLabel(ep.weather || '')].filter(Boolean).join(' · ')) + '</div>';
+    }
+    // A long title shrinks until it fits beside the seal, rather than wrapping into the lines under it.
+    function fitTitle() {
+      var title = document.querySelector('.og-title');
+      for (var size = 86; title && size > 40 && title.scrollWidth > 720; size -= 2) title.style.fontSize = size + 'px';
+    }
+
+    var q = new URLSearchParams(location.search);
+    document.body.insertAdjacentHTML('afterbegin', ink.filtersSvg());
+    Promise.all([
+      fetch('/episodes/episodes.json').then(function (res) { if (!res.ok) throw new Error('episodes.json returned ' + res.status); return res.json(); }),
+      document.fonts.load('italic 300 80px "Cormorant Garamond"'), document.fonts.load('300 80px "Cormorant Garamond"'), document.fonts.load('17px "Lato"')
+    ]).then(function (loaded) {
+      if (!document.fonts.check('italic 300 80px "Cormorant Garamond"') || !document.fonts.check('17px "Lato"')) throw new Error('fonts did not load');
+      var og = document.getElementById('og'), episodes = loaded[0];
+      if (q.get('card') === 'site') og.innerHTML = siteCard(episodes);
+      else {
+        var ep = episodes.filter(function (e) { return e.number === Number(q.get('n')); })[0];
+        if (!ep) throw new Error('no episode ' + q.get('n'));
+        og.innerHTML = epCard(ep);
+        fitTitle();
+      }
+      document.title = 'ok';
+    }).catch(function (err) { document.title = 'error: ' + (err && err.message ? err.message : err); });
+  })();
+  </script>
+</body>
+</html>

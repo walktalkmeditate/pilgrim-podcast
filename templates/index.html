@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{{head}}
+{{> head-assets}}
+</head>
+<body class="pre-arrival">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Change theme"></button>
+  <button class="scroll-sound-invite hidden" id="scroll-sound-invite" type="button">scroll with sound</button>
+  <p class="visually-hidden" id="announcer" aria-live="polite"></p>
+
+  <header class="hero pre" id="hero">
+    <div class="hero-glow" id="hero-glow"></div>
+    <canvas class="hero-back" id="hero-back" aria-hidden="true"></canvas>
+    <div class="hero-title">
+      <span class="hanko" id="hero-hanko" aria-hidden="true"></span>
+      <h1 class="vertical">Pilgrim on the Path</h1>
+    </div>
+    <div class="hero-copy">
+      <p class="kicker">Newest on the path</p>
+      <p class="newest-title" id="newest-title"></p>
+      <p class="newest-meta" id="newest-meta"></p>
+      <div class="hairline"></div>
+      <p class="statement"><strong>Real voices from the path.</strong> <span class="rest" id="statement-rest"></span></p>
+      <button class="listen-cta" id="listen-cta" type="button" hidden>
+        <span class="play-ring"><canvas class="cta-corona" id="cta-corona" aria-hidden="true"></canvas><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z"/></svg></span>
+        <span class="lbl">Listen to the newest walk<span class="sub" id="listen-sub"></span></span>
+      </button>
+    </div>
+    <div class="walk-sky" id="walk-sky"></div>
+    <div class="hero-moon"><svg id="hero-moon-svg" viewBox="0 0 120 120" aria-hidden="true"></svg><span class="moon-cap" id="hero-moon-cap"></span></div>
+    <div class="hero-ridges" id="hero-ridges" aria-hidden="true"></div>
+    <svg class="hero-line" id="hero-line" aria-hidden="true"></svg>
+    <div class="hero-voices" id="hero-voices" aria-hidden="true"></div>
+    <canvas class="hero-front" id="hero-front" aria-hidden="true"></canvas>
+    <div class="hero-cue" aria-hidden="true">walk the path ↓</div>
+  </header>
+  <div class="trail-walker" id="trail-walker" aria-hidden="true"></div>
+
+  <main class="road" id="road">
+    <svg class="road-line" id="road-line" aria-hidden="true"></svg>
+    <div class="road-inner" id="road-inner">{{road}}</div>
+  </main>
+
+{{> footer}}
+
+{{> room}}
+
+{{> scripts-base}}
+  <script src="/js/road.js"></script>
+  <script src="/js/hero.js"></script>
+  <script src="/js/hero-life.js"></script>
+  <script src="/js/hero-sky.js"></script>
+  <script src="/js/hero-voices.js"></script>
+  <script src="/js/hero-arrival.js"></script>
+  <script src="/js/hero-walker.js"></script>
+{{> scripts-room}}
+  <script src="/js/scroll-sound.js"></script>
+  <script src="/js/site.js"></script>
+</body>
+</html>
