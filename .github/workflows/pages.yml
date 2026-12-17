@@ -26,6 +26,8 @@ jobs:
           node-version: 22
       - name: Run the tests
         run: node --test
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
       - name: Check for Chrome and ImageMagick
         run: |
           command -v google-chrome || { echo "error: Chrome is not on the runner" >&2; exit 1; }

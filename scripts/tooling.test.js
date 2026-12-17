@@ -32,3 +32,8 @@ test('the runner is checked for Chrome and ImageMagick before the cards render',
 test('the built site is never committed', () => {
   assert.match(fs.readFileSync(path.join(root, '.gitignore'), 'utf8'), /^_site\/$/m);
 });
+
+test('the runner installs ImageMagick before checking for it, since ubuntu-latest no longer ships it', () => {
+  const install = workflow.indexOf('apt-get install -y --no-install-recommends imagemagick');
+  assert.ok(install > -1 && install < workflow.indexOf('command -v magick'));
+});
