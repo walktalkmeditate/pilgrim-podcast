@@ -19,7 +19,7 @@ test('the page has a polite live region for announcements', () => {
 
 test('station titles are second-level headings under the page title', () => {
   const html = road.stationHtml(ep14, ctx);
-  assert.ok(html.includes('<h2 class="st-title">Warmth Of Analog</h2>'));
+  assert.ok(html.includes('<h2 class="st-title"><a href="/ep/14-warmth-of-analog/">Warmth Of Analog</a></h2>'));
   assert.ok(road.frontierHtml(15, 'winter').includes('<h2 class="st-title">Not yet walked</h2>'));
 });
 

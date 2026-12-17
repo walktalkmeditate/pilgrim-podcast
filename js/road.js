@@ -82,7 +82,7 @@
       (ctx.resumeAt ? '<div class="waiting" aria-hidden="true"><div class="lantern-glow"></div>' + ink.pilgrimSvg() + '</div>' : '') +
       '<div class="station-body">' +
       '<div class="st-head">' + ink.moonGlyphSvg(phase) + '<span class="st-ep">Episode ' + ep.number + '</span><span class="st-phase">' + captions.shortDate(ep.date) + ' · ' + astro.phaseName(phase) + '</span>' + (ctx.newest ? '<span class="badge">newest</span>' : '') + '</div>' +
-      '<h2 class="st-title">' + esc(ep.title) + '</h2>' +
+      '<h2 class="st-title"><a href="' + slug.episodePath(ep) + '">' + esc(ep.title) + '</a></h2>' +
       (ep.summary ? '<p class="st-summary">' + esc(ep.summary) + '</p>' : '') +
       '<p class="st-meta">' + metaLine(ep, ctx.theme) + '</p>' +
       '<div class="st-actions"><button type="button" class="act listen-act" data-listen="' + ep.number + '" aria-label="Listen to episode ' + ep.number + ', ' + esc(ep.title) + '"><span class="mini-ring">' + PLAY_ICON + '</span>listen</button>' +

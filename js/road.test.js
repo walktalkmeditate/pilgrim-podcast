@@ -13,7 +13,7 @@ test('a station carries its anchor, seal, moon, meta and actions', () => {
   [
     'id="ep-14-warmth-of-analog"', 'data-episode="14"', 'class="seal-svg"', 'class="moon-glyph"', 'Nov 28, 2026 · waning gibbous',
     '<span class="badge">newest</span>', '52 min', '3 recordings', 'Northwest Austin, Texas', 'clear, 72°F', 'data-listen="14"',
-    'data-whisper="14"', 'a whisper of play', 'the walk ↗', 'data-copy="14"', '<h2 class="st-title">Warmth Of Analog</h2>'
+    'data-whisper="14"', 'a whisper of play', 'the walk ↗', 'data-copy="14"', '<h2 class="st-title"><a href="/ep/14-warmth-of-analog/">Warmth Of Analog</a></h2>'
   ].forEach(part => assert.ok(html.includes(part), part));
 });
 
@@ -126,4 +126,9 @@ test('a walk link is only drawn for http and https addresses', () => {
   }
   assert.ok(road.stationHtml({ ...bare, walkPage: 'https://walk.pilgrimapp.org/JLSQ_xmjpU' }, base).includes('href="https://walk.pilgrimapp.org/JLSQ_xmjpU"'));
   assert.ok(road.stationHtml({ ...bare, walkPage: 'http://example.org/w' }, base).includes('walk-link'));
+});
+
+test('a station title links to its walk page, escaped', () => {
+  const odd = { ...bare, title: 'Rock & <Roll>' };
+  assert.ok(road.stationHtml(odd, base).includes('<h2 class="st-title"><a href="/ep/20-rock-roll/">Rock &amp; &lt;Roll&gt;</a></h2>'));
 });
