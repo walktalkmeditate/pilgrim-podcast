@@ -10,7 +10,7 @@
   function loadTranscript(ep) {
     if (!ep.richTranscript) return Promise.resolve(null);
     if (!transcripts[ep.number]) {
-      var url = 'episodes/transcripts/ep' + ep.number + '.json';
+      var url = '/episodes/transcripts/ep' + ep.number + '.json';
       transcripts[ep.number] = root.fetch(url).then(function (res) {
         if (!res.ok) throw new Error(url + ' returned ' + res.status);
         return res.json();

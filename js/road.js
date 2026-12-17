@@ -183,34 +183,6 @@
   }
   function prefersReducedMotion() { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
-  var whisperPlayer = (function () {
-    var audio = null, button = null;
-    function stop() {
-      if (audio) audio.pause();
-      if (button) button.classList.remove('playing');
-      audio = null; button = null;
-    }
-    function toggle(btn, ep, track) {
-      if (button === btn && audio && !audio.paused) { stop(); return; }
-      stop();
-      var category = ink.whisperCategory(ep.whisper), a = new root.Audio(ep.whisper);
-      function release() { if (audio === a) { audio = null; button = null; } }
-      audio = a; button = btn;
-      btn.classList.add('playing');
-      root.document.dispatchEvent(new root.CustomEvent('pilgrim:whisper', { detail: { number: ep.number } }));
-      a.addEventListener('ended', function () {
-        btn.classList.remove('playing');
-        btn.classList.add('received');
-        P.resume.setFlag('whisper-received-' + ep.number);
-        release();
-      });
-      a.addEventListener('error', function () { btn.classList.remove('playing'); release(); });
-      a.play().then(function () {
-        track('whisper_played', { number: ep.number, title: ep.title, category: category });
-      }).catch(function () { btn.classList.remove('playing'); release(); });
-    }
-    return { toggle: toggle, stop: stop };
-  })();
 
   function copyWithSelection(text) {
     var doc = root.document, ta = doc.createElement('textarea'), ok = false;
@@ -327,7 +299,7 @@
         return;
       }
       t = e.target.closest('[data-whisper]');
-      if (t) { whisperPlayer.toggle(t, eps[t.dataset.whisper], opts.track); return; }
+      if (t) { P.whisper.toggle(t, eps[t.dataset.whisper], opts.track); return; }
       t = e.target.closest('[data-copy]');
       if (t) { copyLink(t, eps[t.dataset.copy], opts.track); return; }
       if (e.target.closest('.koan-cycle')) cycleKoan(rootEl, episodes);
@@ -335,8 +307,6 @@
     hoverPreview(rootEl, eps);
     returnedCeremony(rootEl);
     recolorOnTheme(rootEl, eps);
-    root.document.addEventListener('pilgrim:room', function (e) { if (e.detail.open) whisperPlayer.stop(); });
-    root.document.addEventListener('pilgrim:playing', function () { whisperPlayer.stop(); });
   }
   function mount(opts) {
     var rootEl = opts.root, inner = rootEl.querySelector('#road-inner'), episodes = opts.episodes;
