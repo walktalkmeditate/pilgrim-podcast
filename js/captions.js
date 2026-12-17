@@ -50,7 +50,7 @@
     return parts.join(' and ');
   }
 
-  function formatDate(iso, options) { return astro.parseDate(iso).toLocaleDateString('en-US', options); }
+  function formatDate(iso, options) { return astro.parseDate(iso).toLocaleDateString('en-US', Object.assign({ timeZone: 'UTC' }, options)); }
   function shortDate(iso) { return formatDate(iso, { month: 'short', day: 'numeric', year: 'numeric' }); }
   function longDate(iso) { return formatDate(iso, { month: 'long', day: 'numeric', year: 'numeric' }); }
   function monthDay(iso) { return formatDate(iso, { month: 'short', day: 'numeric' }); }

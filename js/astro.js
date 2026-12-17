@@ -14,9 +14,10 @@
     { name: 'Ursids', from: 1217, to: 1226 }
   ];
 
+  // A walk date is noon UTC, so its moon and its season are the same wherever the site is built or viewed.
   function parseDate(iso) {
     var p = iso.split('-');
-    return new Date(+p[0], +p[1] - 1, +p[2], 12);
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12));
   }
   function toDate(value) { return typeof value === 'string' ? parseDate(value) : value; }
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -31,7 +32,7 @@
       : p < .5625 ? 'full moon' : p < .6875 ? 'waning gibbous' : p < .8125 ? 'last quarter' : p < .9375 ? 'waning crescent' : 'new moon';
   }
   function seasonOf(value) {
-    var m = toDate(value).getMonth();
+    var d = toDate(value), m = typeof value === 'string' ? d.getUTCMonth() : d.getMonth();
     return m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter';
   }
   function hourOf(date) {

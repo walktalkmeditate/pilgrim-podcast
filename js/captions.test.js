@@ -71,3 +71,10 @@ test('cumulativeLine totals kilometers and talk time', () => {
   const line = c.cumulativeLine([{ distance_km: 4.2, duration: 3600 }, { distance_km: 1.8, duration: 1800 }, { duration: 60 }]);
   assert.equal(line, 'Together, pilgrims have walked 6.0 km and talked for 1 hour and 31 minutes');
 });
+
+test('a walk date reads the same in every time zone', () => {
+  const saved = process.env.TZ, seen = new Set();
+  for (const tz of ['UTC', 'America/Los_Angeles', 'Pacific/Kiritimati']) { process.env.TZ = tz; seen.add(c.longDate('2026-03-31')); }
+  if (saved === undefined) delete process.env.TZ; else process.env.TZ = saved;
+  assert.deepEqual([...seen], ['March 31, 2026']);
+});
