@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>rendering</title>
+</head>
+<body>
+  <pre id="png"></pre>
+  <script src="/js/seal.js"></script>
+  <script src="/js/glyph.js"></script>
+  <script src="/js/ink.js"></script>
+  <script>
+  // One icon for scripts/build-icons.sh: ?kind=favicon|scene|maskable&px=N.
+  (function () {
+    'use strict';
+    var P = window.Pilgrim, ink = P.ink, glyph = P.glyph;
+    var VERMILION = '#C24E36', SEAL_CUT = '#F6E7DA';
+    var TEXTURE = '<filter id="tx" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="n"/>' +
+      '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 0 0 0 4.1" result="speck"/><feComposite in="SourceGraphic" in2="speck" operator="in"/></filter>';
+
+    function sealOutline(inset) {
+      var r = ink.seeded('fav'), s = 40, pts = [];
+      var c = [{ x: inset + r() * .8, y: inset + r() * .8 }, { x: s - inset - r() * .8, y: inset + r() * .8 }, { x: s - inset - r() * .8, y: s - inset - r() * .8 }, { x: inset + r() * .8, y: s - inset - r() * .8 }];
+      for (var k = 0; k < 4; k++) {
+        var a = c[k], b = c[(k + 1) % 4];
+        for (var i = 0; i < 9; i++) {
+          var t = i / 9, w = (r() - .5) * .9;
+          pts.push({ x: a.x + (b.x - a.x) * t - ((b.y - a.y) / s) * w, y: a.y + (b.y - a.y) * t + ((b.x - a.x) / s) * w });
+        }
+      }
+      pts.push(pts[0]);
+      return ink.smoothClosed(pts);
+    }
+    function glyphPath(size) {
+      var at = (40 - size) / 2;
+      return glyph.tingPath(at, at, size).replace('class="glyph"', 'fill="' + SEAL_CUT + '"');
+    }
+    // At favicon sizes a frame and texture blur into noise, so the glyph grows to fill the seal instead.
+    function faviconSvg(px) {
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="' + px + '" height="' + px + '">' +
+        '<path d="' + sealOutline(px <= 16 ? .6 : 1.4) + '" fill="' + VERMILION + '"/>' + glyphPath(px <= 16 ? 30 : 26) + '</svg>';
+    }
+    function sceneSvg(px, maskable) {
+      var far = ink.pathFrom(ink.ridgePoints(180, 128, 52, 'home-far', 3, .62, .7)), near = ink.pathFrom(ink.ridgePoints(180, 152, 30, 'home-near', 4, .64, .4));
+      // A maskable icon is cropped to a circle; the hanko stays inside its safe zone (the middle 80%).
+      var place = maskable ? 'translate(54 54) scale(1.8)' : 'translate(26 26) scale(1.55)';
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="' + px + '" height="' + px + '"><defs>' +
+        '<radialGradient id="sky" cx="75%" cy="25%" r="80%"><stop offset="0" stop-color="#202838"/><stop offset=".65" stop-color="#12161D"/></radialGradient>' +
+        '<radialGradient id="halo"><stop offset=".2" stop-color="#FBF3DF" stop-opacity=".45"/><stop offset="1" stop-color="#FBF3DF" stop-opacity="0"/></radialGradient>' +
+        '<linearGradient id="r1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CED6E2" stop-opacity=".16"/><stop offset="1" stop-color="#CED6E2" stop-opacity="0"/></linearGradient>' +
+        '<linearGradient id="r2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CED6E2" stop-opacity=".26"/><stop offset="1" stop-color="#CED6E2" stop-opacity=".02"/></linearGradient>' + TEXTURE + '</defs>' +
+        '<rect width="180" height="180" fill="url(#sky)"/><circle cx="136" cy="50" r="40" fill="url(#halo)"/><circle cx="136" cy="50" r="13" fill="#CED6E2" opacity=".08"/>' +
+        '<path d="' + ink.moonPath(.17, 136, 50, 13) + '" fill="#FBF3DF"/>' +
+        '<circle cx="40" cy="96" r=".9" fill="#fff" opacity=".6"/><circle cx="96" cy="28" r=".8" fill="#fff" opacity=".5"/><circle cx="160" cy="104" r=".7" fill="#fff" opacity=".5"/><circle cx="104" cy="82" r="1" fill="#fff" opacity=".4"/>' +
+        '<path d="' + far + 'L220 180L-40 180Z" fill="url(#r1)"/><path d="' + far + '" fill="none" stroke="#CED6E2" stroke-opacity=".3" stroke-width="1"/>' +
+        '<path d="' + near + 'L220 180L-40 180Z" fill="url(#r2)"/><path d="' + near + '" fill="none" stroke="#CED6E2" stroke-opacity=".45" stroke-width="1.2"/>' +
+        '<g transform="' + place + '" filter="url(#tx)"><path d="' + sealOutline(1.4) + '" fill="' + VERMILION + '"/>' +
+        '<rect x="5" y="5" width="30" height="30" rx="1.6" fill="none" stroke="' + SEAL_CUT + '" stroke-width="1" opacity=".75"/>' + glyphPath(22) + '</g></svg>';
+    }
+
+    var q = new URLSearchParams(location.search), kind = q.get('kind'), px = Number(q.get('px'));
+    if (!(px > 0) || ['favicon', 'scene', 'maskable'].indexOf(kind) < 0) { document.title = 'error: unknown icon ' + kind + ' at ' + px + ' px'; return; }
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = px; canvas.height = px;
+      canvas.getContext('2d').drawImage(img, 0, 0, px, px);
+      document.getElementById('png').textContent = canvas.toDataURL('image/png');
+      document.title = 'ok';
+    };
+    img.onerror = function () { document.title = 'error: the icon drawing did not load'; };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(kind === 'favicon' ? faviconSvg(px) : sceneSvg(px, kind === 'maskable'));
+  })();
+  </script>
+</body>
+</html>
