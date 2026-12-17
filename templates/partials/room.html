@@ -1,0 +1,45 @@
+  <div class="room" id="room" role="dialog" aria-modal="true" aria-labelledby="room-title" aria-hidden="true">
+    <canvas id="room-sky" aria-hidden="true"></canvas>
+    <div class="room-tint" id="room-tint" aria-hidden="true"></div>
+    <div class="room-ridges" id="room-ridges" aria-hidden="true"></div>
+    <canvas class="room-grass" id="room-grass" aria-hidden="true"></canvas>
+    <div class="room-moon" aria-hidden="true"><svg id="room-moon-svg" viewBox="0 0 120 120"></svg><span class="moon-cap" id="room-moon-cap"></span></div>
+    <header class="room-head">
+      <span class="hanko" id="room-hanko" aria-hidden="true"></span>
+      <div>
+        <p class="kicker" id="room-kicker"></p>
+        <h2 class="room-title" id="room-title"></h2>
+        <p class="room-meta" id="room-meta"></p>
+      </div>
+    </header>
+    <button class="room-close" id="room-close" type="button" aria-label="Back to the path"><span class="lbl">back to the path</span> <span aria-hidden="true">↓</span></button>
+    <div class="sky-drift" id="sky-drift" aria-hidden="true"></div>
+    <div class="room-center">
+      <canvas id="corona" aria-hidden="true"></canvas>
+      <button class="room-seal" id="room-seal" type="button" aria-label="Pause"></button>
+      <div class="room-transport">
+        <button type="button" data-skip="-15" aria-label="Back 15 seconds">−15</button>
+        <button type="button" class="room-state" id="room-state" aria-label="Pause"></button>
+        <button type="button" data-skip="30" aria-label="Forward 30 seconds">+30</button>
+        <button type="button" id="room-speed" aria-label="Playback speed, 1×">1×</button>
+      </div>
+    </div>
+    <div class="room-words" id="room-words"></div>
+    <p class="room-error" id="room-error" hidden>This walk couldn't load. <button type="button" id="room-retry">Try again</button></p>
+    <div class="room-walk" id="room-walk" role="slider" tabindex="0" aria-label="Where you are in the walk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <div class="room-time"><span id="t-now">0:00</span><span class="status" id="t-status"></span><span id="t-total">0:00</span></div>
+    <div class="ending" id="ending">
+      <button class="whisper-leaf" id="whisper-leaf" type="button" aria-label="Receive the whisper"></button>
+      <p class="whisper-line" id="whisper-line" aria-live="polite"></p>
+      <div class="keep" id="keep"></div>
+    </div>
+  </div>
+
+  <div class="dock" id="dock" aria-label="Now playing" aria-hidden="true" inert>
+    <button class="dock-seal" id="dock-open" type="button" aria-label="Return to the Listening Room">
+      <svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="none" style="stroke:rgba(var(--ink-rgb),.15)" stroke-width="1.5"/><circle id="dock-ring" cx="27" cy="27" r="25" fill="none" style="stroke:var(--vermilion)" stroke-width="1.8" stroke-linecap="round" pathLength="1000" stroke-dasharray="0 1000"/></svg>
+      <span class="inner" id="dock-seal-inner"></span>
+    </button>
+    <button class="dock-text" id="dock-open-2" type="button"><span class="dock-title" id="dock-title"></span><span class="dock-time" id="dock-time"></span></button>
+    <button class="dock-toggle" id="dock-toggle" type="button" aria-label="Pause"></button>
+  </div>

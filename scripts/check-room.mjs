@@ -1,5 +1,5 @@
 // Runs the Listening Room's browser checks in real-time headless Chrome (scripts/probe.mjs) against
-// a local preview: `python3 -m http.server 8000`, then `node scripts/check-room.mjs [base-url] [name-filter]`.
+// a local preview: `node scripts/build.mjs && python3 -m http.server 8000 -d _site`, then `node scripts/check-room.mjs [base-url] [name-filter]`.
 // Each check in scripts/room-checks/ returns { ok, ...details }; the run fails if any check isn't ok.
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';

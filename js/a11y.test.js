@@ -5,7 +5,7 @@ const path = require('node:path');
 const road = require('./road.js');
 const episodes = require('../episodes/episodes.json');
 
-const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const page = fs.readFileSync(path.join(__dirname, '..', 'templates', 'index.html'), 'utf8');
 const ep14 = episodes.find(e => e.number === 14);
 const ctx = { theme: 'dark', now: new Date(2026, 11, 16), visited: false, returnedSeen: false, whisperReceived: false, resumeAt: null, newest: true, seasonMark: null };
 
