@@ -36,6 +36,9 @@ const CASES = [
   { name: "the dock's seal follows the theme", page: '/', file: 'dock-seal-theme.js', flags: [init('breeze-12')] },
   { name: 'any tap starts a deep-linked walk', page: '/#listen-12@600', file: 'tap-starts-deep-link.js' },
   { name: 'the frame loop sleeps while the dock plays', page: '/', file: 'dock-lets-loop-sleep.js' },
+  { name: 'an episode page prints its transcript and listens from a time', page: '/ep/11-stories-we-tell/', file: 'episode-page.js' },
+  { name: 'a deep link on an episode page opens paused and closes in place', page: '/ep/12-honor-the-path/#listen-12@600', file: 'episode-deep-link.js' },
+  { name: 'an expired walk link turns into its note', page: '/ep/14-warmth-of-analog/', file: 'episode-expired-walk.js', flags: ['--date=2028-01-01T12:00:00'] },
   ...LAYOUT_SIZES.map(size => ({ name: 'read-along clear of the walk at ' + size.join('×'), page: '/#listen-11@95', file: 'layout-clear.js', size })),
   ...LAYOUT_SIZES.map(size => ({ name: "guide's welcome clear of the walk at " + size.join('×'), page: '/#listen-9@20', file: 'intro-clear.js', size }))
 ].filter(c => c.name.includes(only));

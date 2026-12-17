@@ -69,7 +69,7 @@ function walkHtml(ep, now) {
 
 export function headerHtml(ep, { duet = false, now = new Date() } = {}) {
   const meta = [captions.longDate(ep.date), ep.location && esc(captions.placeLabel(ep.location)), ep.weather && esc(weather.weatherLabel(ep.weather)), ep.distance_km && ep.distance_km + ' km']
-    .filter(Boolean).map(part => '<span class="seg">' + part + '</span>').join('<span class="dot">·</span>');
+    .filter(Boolean).map(part => '<span class="seg">' + part + '</span>').join(' <span class="dot">·</span> ');
   return '<div class="ep-seal" data-seal="' + ep.number + '" data-size="170">' + sealOf(ep, 170) + '</div>' +
     '<div class="ep-head-text"><p class="kicker">Episode ' + ep.number + ' · ' + esc(captions.guideName(ep.guide)) + (duet ? ' · two voices' : '') + '</p>' +
     '<h1>' + esc(ep.title) + '</h1><p class="ep-meta">' + meta + '</p>' +

@@ -90,3 +90,7 @@ test('an episode body has one h1, the summary and the transcript under "In their
   assert.ok(html.includes('<p class="ep-summary">A pilgrim in northwest Austin'));
   assert.ok(html.includes('<h2 id="in-their-words">In their words</h2>'));
 });
+
+test('the meta line can wrap between its parts on a narrow screen', () => {
+  assert.ok(headerHtml(ep14).includes('</span> <span class="dot">·</span> <span class="seg">'));
+});

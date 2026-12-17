@@ -101,8 +101,10 @@
         opener.focus({ preventScroll: true });
         if (doc.activeElement === opener) return;
       }
-      var seal = ctx.ep && doc.querySelector('.station[data-episode="' + ctx.ep.number + '"] .station-seal');
-      if (seal) { seal.scrollIntoView({ block: 'center' }); seal.focus({ preventScroll: true }); }
+      // Otherwise go back to where this walk lives on the page: its station on the road, or its own listen button.
+      var n = ctx.ep && ctx.ep.number;
+      var home = n && (doc.querySelector('.station[data-episode="' + n + '"] .station-seal') || doc.querySelector('[data-listen="' + n + '"]'));
+      if (home) { home.scrollIntoView({ block: 'center' }); home.focus({ preventScroll: true }); }
     }
     // One history entry per visit to the room: switching walks inside it replaces the entry,
     // so Back (or closing) always returns to the page rather than to an earlier walk.
