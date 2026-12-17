@@ -1,0 +1,11 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await wait(500);
+const button = document.querySelectorAll('.turn .t')[40];
+button.scrollIntoView({ block: 'center' });
+await wait(300);
+button.click();
+await wait(1500);
+document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+await wait(1000);
+const a = document.activeElement;
+return { ok: a === button, focused: a.tagName + '.' + a.className + ' ' + (a.textContent || '').slice(0, 20) };

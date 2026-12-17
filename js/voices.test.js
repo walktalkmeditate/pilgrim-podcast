@@ -15,10 +15,6 @@ function transcriptOf(ep) {
   return doc.turns.map(t => t.words.map(w => w.w).join(' ')).join(' ');
 }
 
-test('every episode has at least one voice on the wind', () => {
-  for (const ep of episodes) assert.ok(voices.some(v => v.ep === ep.number), 'no voice for episode ' + ep.number);
-});
-
 test('every voice is 4 to 12 words', () => {
   for (const v of voices) {
     const n = words(v.text).length;

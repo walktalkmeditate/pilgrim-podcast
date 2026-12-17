@@ -39,6 +39,9 @@ const CASES = [
   { name: 'an episode page prints its transcript and listens from a time', page: '/ep/11-stories-we-tell/', file: 'episode-page.js' },
   { name: 'a deep link on an episode page opens paused and closes in place', page: '/ep/12-honor-the-path/#listen-12@600', file: 'episode-deep-link.js' },
   { name: 'an expired walk link turns into its note', page: '/ep/14-warmth-of-analog/', file: 'episode-expired-walk.js', flags: ['--date=2028-01-01T12:00:00'] },
+  { name: 'an episode page plays without the episode list', page: '/ep/12-honor-the-path/', file: 'episode-without-list.js', flags: ['--block=*episodes/episodes.json*'] },
+  { name: 'the home page keeps its written stations when the episode list fails', page: '/', file: 'home-without-list.js', flags: ['--block=*episodes/episodes.json*'] },
+  { name: 'focus returns to a time button tapped without focus (as Safari taps)', page: '/ep/11-stories-we-tell/', file: 'episode-unfocused-tap.js' },
   ...LAYOUT_SIZES.map(size => ({ name: 'read-along clear of the walk at ' + size.join('×'), page: '/#listen-11@95', file: 'layout-clear.js', size })),
   ...LAYOUT_SIZES.map(size => ({ name: "guide's welcome clear of the walk at " + size.join('×'), page: '/#listen-9@20', file: 'intro-clear.js', size }))
 ].filter(c => c.name.includes(only));

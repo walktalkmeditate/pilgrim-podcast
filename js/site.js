@@ -9,8 +9,11 @@
     var target = doc.querySelector('.station[data-episode="' + n + '"]');
     if (target) target.scrollIntoView({ behavior: behavior, block: 'start' });
   }
+  // Stations the build already wrote stay readable and linked; the note only says the live road couldn't load.
   function showResting() {
-    doc.getElementById('road-inner').innerHTML = '<p class="resting">The path is resting. Try again in a moment.</p>';
+    var inner = doc.getElementById('road-inner'), note = '<p class="resting">The path is resting. Try again in a moment.</p>';
+    if (!inner.querySelector('.station[data-episode]')) inner.innerHTML = note;
+    else if (!inner.querySelector('.resting')) inner.insertAdjacentHTML('afterbegin', note);
   }
   // A failure anywhere in start() must still leave a readable page, not the pre-arrival blank.
   function fail(err) {

@@ -105,3 +105,14 @@ test('the published episodes build', () => {
   const result = build({ out: real });
   assert.equal(readdirSync(join(real, 'ep')).length, result.episodes);
 });
+
+test('a walk with no voices on the wind yet still builds, and the build says so', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pilgrim-build-voices-'));
+  const result = build({ out: tmp, episodes: fixture, transcriptOf: () => null, voices: [], now: new Date(2026, 2, 1) });
+  assert.deepEqual(result.warnings, ['episode 2 has no voices on the wind yet', 'episode 1 has no voices on the wind yet']);
+});
+
+test('an episode page carries the walks it plays, without their transcripts', () => {
+  const walks = JSON.parse(read('ep/2-second-walk/index.html').match(/<script type="application\/json" id="walks">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual([walks.map(w => w.number), walks[0].audioUrl, walks.some(w => 'transcript' in w)], [[2, 1], 'https://cdn.example/ep2.m4a', false]);
+});
