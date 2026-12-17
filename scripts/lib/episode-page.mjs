@@ -63,7 +63,7 @@ export function transcriptHtml(ep, doc) {
 function walkHtml(ep, now) {
   if (!/^https?:\/\//i.test(ep.walkPage || '')) return '';
   if (road.isWalkExpired(ep, now)) return '<span class="walk-returned">This walk has returned to the trail.</span>';
-  return '<a class="act-link walk-link" href="' + esc(ep.walkPage) + '" target="_blank" rel="noopener"' +
+  return '<a class="act-link walk-link" href="' + slug.walkLink(ep) + '" target="_blank" rel="noopener"' +
     (ep.walkPageExpires ? ' data-expires="' + esc(ep.walkPageExpires) + '"' : '') + '>the walk ↗</a>';
 }
 

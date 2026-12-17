@@ -124,11 +124,21 @@ test('a walk link is only drawn for http and https addresses', () => {
   for (const walkPage of ['javascript:alert(1)', 'data:text/html,hi', '//evil.example/x', 'walk.pilgrimapp.org/x']) {
     assert.ok(!road.stationHtml({ ...bare, walkPage }, base).includes('walk-link'), walkPage);
   }
-  assert.ok(road.stationHtml({ ...bare, walkPage: 'https://walk.pilgrimapp.org/JLSQ_xmjpU' }, base).includes('href="https://walk.pilgrimapp.org/JLSQ_xmjpU"'));
+  assert.ok(road.stationHtml({ ...bare, walkPage: 'https://walk.pilgrimapp.org/JLSQ_xmjpU' }, base).includes('href="https://plgr.im/ep20"'));
   assert.ok(road.stationHtml({ ...bare, walkPage: 'http://example.org/w' }, base).includes('walk-link'));
 });
 
 test('a station title links to its walk page, escaped', () => {
   const odd = { ...bare, title: 'Rock & <Roll>' };
   assert.ok(road.stationHtml(odd, base).includes('<h2 class="st-title"><a href="/ep/20-rock-roll/">Rock &amp; &lt;Roll&gt;</a></h2>'));
+});
+
+test('the walk link goes through plgr.im, which counts the click and redirects to the walk', () => {
+  assert.ok(road.stationHtml(ep14, base).includes('<a class="act-link walk-link" href="https://plgr.im/ep14"'));
+});
+
+test('the next walk offers Pilgrim on both app stores, with the click events the landing uses', () => {
+  const html = road.frontierHtml(15, 'winter');
+  assert.ok(html.includes('href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="podcast-next-walk"'));
+  assert.ok(html.includes('href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="podcast-next-walk"'));
 });

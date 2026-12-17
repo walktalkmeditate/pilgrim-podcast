@@ -16,7 +16,8 @@ test('anchors, page addresses and share links use the slug', () => {
   assert.equal(slug.episodeAnchor(ep), 'ep-14-warmth-of-analog');
   assert.equal(slug.episodePath(ep), '/ep/14-warmth-of-analog/');
   assert.equal(slug.episodeUrl(ep), 'https://podcast.pilgrimapp.org/ep/14-warmth-of-analog/');
-  assert.equal(slug.shareLink(ep), 'https://podcast.pilgrimapp.org/ep/14-warmth-of-analog/');
+  assert.equal(slug.shareLink(ep), 'https://p.plgr.im/ep/14-warmth-of-analog/');
+  assert.equal(slug.walkLink(ep), 'https://plgr.im/ep14');
 });
 
 test('every page address carries the same slug as its station anchor', () => {
